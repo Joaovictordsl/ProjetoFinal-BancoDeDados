@@ -1,0 +1,116 @@
+{{define "head"}}<!doctype html>
+<html lang="pt-br" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Biblioteca — BD I</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@picocss/pico@2.0.6/css/pico.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,600;9..144,700&display=swap">
+<style>
+  :root {
+    --tinta: #142c46;   /* azul da marca UFCIMG */
+    --tinta-2: #24476b;
+    --verde: #67bfb5;   /* verde-água da marca UFCIMG */
+    --papel: #f7f4ee;
+    --acento: #c8553d;
+    --pico-font-family: "Inter", system-ui, sans-serif;
+    --pico-primary: #24476b;
+    --pico-primary-background: #142c46;
+    --pico-primary-hover: #142c46;
+    --pico-primary-hover-background: #24476b;
+    --pico-border-radius: 10px;
+  }
+  body { background: var(--papel); font-size: 15px; }
+  h1, h2, h3 { font-family: "Fraunces", Georgia, serif; color: var(--tinta); letter-spacing: -.01em; }
+  /* barra superior */
+  .topo { background: #fff; border-bottom: 3px solid var(--verde); position: sticky; top: env(safe-area-inset-top, 0px); z-index: 10; box-shadow: 0 2px 10px rgba(20,44,70,.08); }
+  .topo nav { padding: 0; min-height: 0; align-items: center; }
+  .topo nav li { padding-top: .55rem; padding-bottom: .55rem; }
+  .topo a { color: var(--tinta); font-size: 15px; font-weight: 500; padding: .3rem .6rem; margin: 0; border-radius: 8px; }
+  .topo a:hover { color: var(--tinta-2); background: #eef6f5; text-decoration: none; }
+  .topo a.ativo { color: var(--tinta); background: #e3f2f0; box-shadow: inset 0 -2px 0 var(--verde); }
+  .marca { display: flex; align-items: center; padding: 0 !important; }
+  .marca:hover { background: none !important; }
+  .marca img { height: 44px; width: auto; display: block; }
+  .topo nav ul:last-child { gap: .15rem; }
+  .topo nav ul:last-child li { padding-left: 0; padding-right: 0; }
+  @media (max-width: 1100px) { .topo a { font-size: 14px; padding: .25rem .4rem; } .marca img { height: 38px; } }
+  .topo ul { flex-wrap: wrap; }
+  main.container-fluid { padding-top: 1.5rem; }
+  main, header.topo .container-fluid, footer { max-width: 1280px; margin: 0 auto; }
+  /* blocos */
+  .painel { background: #fff; border-radius: 14px; padding: 1.2rem 1.4rem; box-shadow: 0 1px 3px rgba(28,37,65,.08); margin-bottom: 1.5rem; }
+  .sub { color: #5c6472; margin-top: -.6rem; }
+  pre.sql { background: #161b2e; color: #e6edf3; padding: .9rem 1rem; border-radius: 10px; font-size: 13px; white-space: pre-wrap; }
+  .table-wrap { overflow-x: auto; }
+  table { font-size: 14px; margin-bottom: 0; }
+  thead th { font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: #5c6472; }
+  td.null { color: #aaa; font-style: italic; }
+  td.capa { width: 54px; min-width: 54px; }
+  td.capa img { max-width: none; width: 38px; height: 56px; object-fit: cover; border-radius: 4px; box-shadow: 0 1px 4px rgba(0,0,0,.25); }
+  .ok  { border-left: 4px solid #2e9d5b; background: #eaf7ef; padding: .8rem 1rem; border-radius: 8px; margin-bottom: 1rem; }
+  .err { border-left: 4px solid #c0392b; background: #fdecea; padding: .8rem 1rem; border-radius: 8px; margin-bottom: 1rem; }
+  td form { margin: 0; display: inline; }
+  .acoes { display: flex; gap: .4rem; }
+  .acoes a, .acoes button { padding: .2rem .6rem; font-size: 13px; margin: 0; width: auto; }
+  small.hint { color: #777; }
+  /* etiquetas de situação */
+  .badge { display: inline-block; padding: .1rem .55rem; border-radius: 99px; font-size: 12px; font-weight: 600; white-space: nowrap; }
+  .b-verde { background: #dcf3e5; color: #1e6b3f; }
+  .b-azul { background: #dde8f8; color: #234a85; }
+  .b-amarelo { background: #fbefd0; color: #7a5a00; }
+  .b-vermelho { background: #fbe0dc; color: #9b2c1f; }
+  .b-cinza { background: #ececf0; color: #4a4f5c; }
+  /* números do topo */
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 1rem; margin-bottom: 1.5rem; }
+  .stat { background: #fff; border-radius: 14px; padding: 1rem 1.2rem; box-shadow: 0 1px 3px rgba(28,37,65,.08); }
+  .stat b { display: block; font-family: "Fraunces", Georgia, serif; font-size: 2rem; color: var(--tinta); line-height: 1.1; }
+  .stat span { color: #5c6472; font-size: 13px; }
+  .stat.alerta b { color: var(--acento); }
+  /* estante de livros */
+  .filtros { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; margin-bottom: 1rem; }
+  .filtros input { max-width: 280px; margin: 0; }
+  .filtros button { width: auto; margin: 0; padding: .3rem .8rem; font-size: 13px; }
+  .estante { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 1.4rem; }
+  .livro { padding: 0; margin: 0; background: #fff; border-radius: 14px; overflow: hidden; box-shadow: 0 1px 3px rgba(28,37,65,.1); display: flex; flex-direction: column; transition: transform .15s, box-shadow .15s; }
+  .livro:hover { transform: translateY(-3px); box-shadow: 0 10px 24px rgba(28,37,65,.16); }
+  .livro .capa { aspect-ratio: 2 / 3; background: #e9e4da; display: flex; align-items: center; justify-content: center; padding: 1rem; }
+  .livro .capa img { max-height: 100%; max-width: 100%; border-radius: 4px; box-shadow: 0 6px 16px rgba(0,0,0,.3); }
+  .livro .info { padding: .8rem .9rem 1rem; display: flex; flex-direction: column; gap: .25rem; flex: 1; }
+  .livro .titulo { font-weight: 700; color: var(--tinta); line-height: 1.25; }
+  .livro .autor { color: #5c6472; font-size: 13px; }
+  .livro .meta { color: #8a909c; font-size: 12px; }
+  .livro .rodape { margin-top: auto; padding-top: .5rem; display: flex; justify-content: space-between; align-items: center; gap: .4rem; }
+  .livro .rodape a { font-size: 12px; }
+  footer { padding: 2rem 1rem; color: #8a909c; text-align: center; }
+  @media (max-width: 600px) { .estante { grid-template-columns: repeat(2, 1fr); gap: .8rem; } }
+</style>
+</head>
+<body>
+<header class="topo">
+<div class="container-fluid">
+<nav>
+  <ul><li><a href="/" class="marca" aria-label="Início"><img src="/static/img/logo-ufcimg.png" alt="UFCIMG"></a></li></ul>
+  <ul>
+    {{range .Tables}}<li><a href="/t/{{.Name}}">{{.Title}}</a></li>{{end}}
+    <li><a href="/relatorios"><strong>Relatórios</strong></a></li>
+  </ul>
+</nav>
+</div>
+</header>
+<main class="container-fluid">
+{{end}}
+
+{{define "foot"}}
+</main>
+<footer><small>Trabalho Prático BD I / LBD I — UFCIMG · Go + PostgreSQL · capas: Open Library</small></footer>
+<script>
+  document.querySelectorAll('.topo a').forEach(function (a) {
+    var p = a.getAttribute('href');
+    if (p !== '/' && location.pathname.indexOf(p) === 0) a.classList.add('ativo');
+  });
+</script>
+</body>
+</html>
+{{end}}

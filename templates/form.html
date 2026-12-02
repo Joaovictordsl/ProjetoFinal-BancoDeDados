@@ -1,0 +1,37 @@
+{{template "head" .}}
+<h1>{{if .Editing}}Alterar{{else}}Incluir{{end}} — {{.T.Title}}</h1>
+{{with .Err}}<div class="err"><strong>O banco recusou a operação.</strong><br>{{.}}{{with $.SQL}}<pre class="sql">{{.}}</pre>{{end}}</div>{{end}}
+<form method="post" action="{{.Action}}" class="painel" style="max-width:680px">
+{{range .Fields}}
+  <label>{{.Label}} {{if and .Required (not .ReadOnly)}}*{{end}}
+  {{if .ReadOnly}}
+    <input name="{{.Name}}" value="{{.Value}}" readonly>
+  {{else if eq .Kind "select"}}
+    <select name="{{.Name}}">
+      {{if not .Required}}<option value="">(padrão do banco)</option>{{end}}
+      {{$v := .Value}}{{range .Options}}<option {{if eq . $v}}selected{{end}}>{{.}}</option>{{end}}
+    </select>
+  {{else if eq .Kind "fk"}}
+    <select name="{{.Name}}">
+      <option value="">— selecione —</option>
+      {{$v := .Value}}{{range .Opts}}<option value="{{.Value}}" {{if eq .Value $v}}selected{{end}}>{{.Label}}</option>{{end}}
+    </select>
+  {{else if eq .Kind "date"}}
+    <input type="date" name="{{.Name}}" value="{{.Value}}">
+  {{else if eq .Kind "time"}}
+    <input type="time" step="1" name="{{.Name}}" value="{{.Value}}">
+  {{else if eq .Kind "int"}}
+    <input type="number" name="{{.Name}}" value="{{.Value}}">
+  {{else}}
+    <input type="text" name="{{.Name}}" value="{{.Value}}">
+  {{end}}
+  {{with .Hint}}<small class="hint">{{.}}</small>{{end}}
+  </label>
+{{end}}
+<div class="grid">
+  <button type="submit">Salvar</button>
+  <a href="/t/{{.T.Name}}" role="button" class="secondary outline">Cancelar</a>
+</div>
+</form>
+<p><small>Validações ficam no banco: campos obrigatórios e formatos são checados por NOT NULL, CHECK, FK, UNIQUE e triggers, e a mensagem de erro do PostgreSQL aparece aqui.</small></p>
+{{template "foot" .}}

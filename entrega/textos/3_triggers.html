@@ -1,0 +1,12 @@
+<p>Foram criados oito gatilhos, todos em PL/pgSQL. No PostgreSQL, gatilhos BEFORE da mesma tabela disparam em ordem alfabética do nome, por isso os prefixos numéricos.</p>
+<table>
+<tr><th>#</th><th>Gatilho</th><th>Momento</th><th>Regra implementada</th></tr>
+<tr><td>T1</td><td>trg_exemplar_numero</td><td>BEFORE INSERT em exemplar</td><td>Gera num_exemplar = maior número do livro + 1 (regra 5).</td></tr>
+<tr><td>T2</td><td>trg_emp_1_data_prevista</td><td>BEFORE INSERT em emprestimo</td><td>Calcula a data prevista pelo tipo de usuário: 14, 21 ou 30 dias (regra 12).</td></tr>
+<tr><td>T3</td><td>trg_emp_2_exemplar_disponivel</td><td>BEFORE INSERT em emprestimo</td><td>Recusa empréstimo de exemplar que não está Disponível (regra 8).</td></tr>
+<tr><td>T4</td><td>trg_emp_3_usuario_apto</td><td>BEFORE INSERT em emprestimo</td><td>Recusa usuário bloqueado/inativo ou com empréstimo em atraso (regras 9 e 10).</td></tr>
+<tr><td>T5</td><td>trg_emp_4_limite</td><td>BEFORE INSERT em emprestimo</td><td>Limita empréstimos em aberto: 3, 4 ou 5 conforme o tipo (regra 11).</td></tr>
+<tr><td>T6</td><td>trg_emp_5_multa</td><td>BEFORE INSERT/UPDATE em emprestimo</td><td>Calcula a multa de R$ 1,50 por dia de atraso na devolução (regra 13).</td></tr>
+<tr><td>T7</td><td>trg_emp_6_situacao_exemplar</td><td>AFTER INSERT/UPDATE/DELETE em emprestimo</td><td>Marca o exemplar como Emprestado ou Disponível (regra 14).</td></tr>
+<tr><td>T8</td><td>trg_exemplar_protege_situacao</td><td>BEFORE INSERT/UPDATE em exemplar</td><td>Impede marcar Emprestado à mão ou liberar exemplar com empréstimo aberto (regra 14).</td></tr>
+</table>

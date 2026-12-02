@@ -1,0 +1,869 @@
+<!doctype html>
+<html lang="pt-br"><head><meta charset="utf-8">
+<title>Trabalho Prático BD I e LBD I — BD Biblioteca</title>
+<style>
+  /* formatação ABNT: A4, margens 3/2 cm, Times New Roman 12, entrelinha 1,5, texto justificado */
+  @page { size: A4; margin: 3cm 2cm 2cm 3cm; }
+  body { font-family: "Times New Roman", Times, serif; font-size: 12pt; line-height: 1.5; color: #000; }
+  p, li { text-align: justify; }
+  p { text-indent: 1.25cm; margin: 0 0 6pt; }
+  h1, h2, h3, h4 { font-size: 12pt; font-weight: bold; color: #000; margin: 18pt 0 8pt; }
+  h2 { text-transform: uppercase; }
+  h4 { font-weight: normal; font-style: italic; }
+  pre { font-family: "Courier New", Courier, monospace; line-height: 1.2; white-space: pre; overflow: hidden;
+        border: 0.5pt solid #000; padding: 5pt 6pt; margin: 3pt 0 10pt; background: none; text-indent: 0; }
+  .rot { font-weight: bold; text-indent: 0; margin: 8pt 0 2pt; page-break-after: avoid; }
+  pre, figure, tr { page-break-inside: avoid; break-inside: avoid; }
+  pre + pre { margin-top: -4pt; border-top-style: dashed; }
+  h2, h3, h4, .legenda { page-break-after: avoid; break-after: avoid; }
+  table.res { font-size: 9pt; }
+  .junto { page-break-inside: avoid; break-inside: avoid; }
+  table.res td { overflow-wrap: break-word; word-break: normal; }
+  table.res td:last-child { overflow-wrap: anywhere; }
+  table.res td, table.res th { padding: 2pt 4pt; }
+  table.res + .fonte { margin-top: -8pt; }
+  table { border-collapse: collapse; width: 100%; font-size: 10pt; line-height: 1.2; margin: 4pt 0 12pt; }
+  th, td { border: 0.5pt solid #000; padding: 3pt 5pt; text-align: left; vertical-align: top; background: none; }
+  th { font-weight: bold; }
+  .legenda { font-size: 10pt; text-align: center; text-indent: 0; margin: 10pt 0 3pt; line-height: 1.2; }
+  .fonte { font-size: 10pt; text-indent: 0; margin: 2pt 0 12pt; text-align: left; }
+  .capa { height: 24cm; display: flex; flex-direction: column; justify-content: space-between; text-align: center; page-break-after: always; }
+  .capa p { text-indent: 0; text-align: center; }
+  /* margens 3 cm (esq.) e 2 cm (dir.) deslocam o centro 0,5 cm para a direita; a capa compensa */
+  .capa { margin-left: -0.5cm; margin-right: 0.5cm; }
+  .capa img { height: 60px; }
+  .capa .titulo { font-size: 14pt; font-weight: bold; text-transform: uppercase; margin: 0; }
+  .capa .subtitulo { font-size: 12pt; font-weight: bold; margin: 6pt 0 0; }
+  .quebra { page-break-before: always; }
+  .placeholder { border: 1pt dashed #000; padding: 70px 20px; text-align: center; font-weight: bold; margin: 10px 0; }
+  img.der, img.tela { width: 100%; border: 0.5pt solid #000; display: block; }
+  figure { margin: 0; page-break-inside: avoid; }
+  .video { border: 0.5pt solid #000; padding: 10pt; text-indent: 0; }
+  code { font-family: "Courier New", Courier, monospace; font-size: 11pt; }
+</style></head><body>
+
+<section class="capa">
+  <div><img src="../static/img/logo-ufcimg.png" alt="UFCIMG"><br>
+  Universidade Federal de Ciência e Inovação de Minas Gerais<br>
+  Engenharia de Computação — Banco de Dados I e Laboratório de Banco de Dados I<br>
+  Prof. Evandrino G. Barros — 2º semestre de 2026</div>
+  <div><p class="titulo">Trabalho Prático</p><p class="subtitulo">Sistema de Biblioteca</p></div>
+  <div><b>Alunos:</b><br>João Victor de Sousa Lima<br>Matheus Saad</div>
+  <div>Belo Horizonte<br>2026</div>
+</section>
+
+<h2>Sumário</h2>
+<ol>
+<li>Descrição textual do banco de dados</li>
+<li>Diagrama Entidade-Relacionamento (DER)</li>
+<li>Construção do banco relacional (MDR, DDL e gatilhos)</li>
+<li>Povoamento do banco de dados</li>
+<li>Sistema de informação Web</li>
+<li>Relatórios (consultas SQL e resultados)</li>
+<li>Link do vídeo</li>
+</ol>
+
+<h2 class="quebra">1 Descrição textual do banco de dados: BD Biblioteca</h2>
+<div class="descricao"><p>O <b>BD Biblioteca</b> apoia a biblioteca de uma universidade no controle do seu acervo e dos empréstimos feitos à comunidade acadêmica. O sistema é usado pelos funcionários do balcão de atendimento, que cadastram livros, registram empréstimos e devoluções e consultam a situação do acervo e dos usuários.</p>
+<p>Cada <b>livro</b> é identificado por um código e possui ISBN, título e ano de publicação. Todo livro é publicado por uma única <b>editora</b>, da qual se guardam o código, o nome e a cidade, e uma editora pode publicar vários livros. Todo livro também é classificado em uma única <b>categoria</b> (Romance, Fantasia, Banco de Dados etc.), identificada por um código e um nome; uma categoria pode agrupar vários livros.</p>
+<p>Um livro pode ter vários <b>autores</b> e um autor pode escrever vários livros. Do autor guardam-se o código, o nome e a nacionalidade. Como a ordem dos autores na capa importa (primeiro autor, segundo autor…), a autoria registra também a <b>ordem</b> de cada autor no livro.</p>
+<p>A biblioteca pode ter várias cópias físicas do mesmo livro, chamadas <b>exemplares</b>. Um exemplar só existe em função do seu livro e é identificado pelo livro mais um número sequencial (exemplar 1, 2, 3… daquele livro). Do exemplar guardam-se a data de aquisição e a situação: disponível, emprestado, em manutenção ou extraviado.</p>
+<p>Os <b>usuários</b> da biblioteca são alunos, professores e servidores, identificados pela matrícula. Guardam-se nome, e-mail, telefone, tipo de usuário e situação (ativo, bloqueado ou inativo).</p>
+<p>Um <b>empréstimo</b> associa um exemplar a um usuário em uma data e hora. Ele não tem código próprio: é identificado pelo exemplar, pelo usuário e pelo momento (data e hora) em que foi feito. Guardam-se também a data prevista de devolução, a data em que a devolução realmente ocorreu e o valor da multa por atraso. Um exemplar pode ser emprestado muitas vezes ao longo do tempo, e um usuário pode fazer muitos empréstimos.</p>
+<p>O banco deve obedecer às seguintes <b>regras de negócio</b>:</p>
+<ol class="regras">
+<li>O ISBN de um livro é único e tem 10 ou 13 dígitos; o ano de publicação deve estar entre 1450 e 2100.</li>
+<li>Não pode haver duas editoras nem duas categorias com o mesmo nome.</li>
+<li>Todo livro deve ter exatamente uma editora e uma categoria já cadastradas.</li>
+<li>Em um mesmo livro, dois autores não podem ocupar a mesma posição na ordem de autoria, e a ordem começa em 1.</li>
+<li>O número do exemplar é gerado automaticamente, em sequência, para cada livro.</li>
+<li>A data de aquisição de um exemplar não pode estar no futuro, e a situação só pode ser Disponível, Emprestado, Manutenção ou Extraviado.</li>
+<li>A matrícula tem de 4 a 12 dígitos; o e-mail do usuário é único e deve ter formato válido; o tipo é Aluno, Professor ou Servidor.</li>
+<li>Só pode ser emprestado um exemplar que esteja Disponível, e cada exemplar tem no máximo um empréstimo em aberto.</li>
+<li>Usuários bloqueados ou inativos não podem pegar livros emprestados.</li>
+<li>Usuário com empréstimo em atraso (não devolvido e com data prevista vencida) não pode fazer novo empréstimo.</li>
+<li>Cada usuário tem um limite de empréstimos em aberto: 3 para alunos, 4 para servidores e 5 para professores.</li>
+<li>O prazo de devolução depende do tipo de usuário: 14 dias para alunos, 21 para servidores e 30 para professores. A data prevista é posterior à data do empréstimo.</li>
+<li>Na devolução, é cobrada multa de R$ 1,50 por dia de atraso; a multa nunca é negativa e a devolução não pode ser anterior ao empréstimo.</li>
+<li>A situação do exemplar acompanha os empréstimos: fica Emprestado ao ser emprestado e volta a Disponível na devolução, e não pode ser alterada manualmente para Emprestado nem liberada com empréstimo em aberto.</li>
+<li>Não se pode remover editora, categoria, autor, exemplar ou usuário que ainda estejam referenciados; ao remover um livro, seus exemplares e autorias são removidos junto.</li>
+</ol>
+</div>
+
+<h2 class="quebra">2 Diagrama Entidade-Relacionamento (DER)</h2>
+<figure><p class="legenda">Figura 1 – Diagrama Entidade-Relacionamento do BD Biblioteca</p><img src="../der.png" class="der" alt="DER"><p class="fonte">Fonte: elaborado pelos autores na ferramenta DIA.</p></figure>
+<p>O DER foi feito na ferramenta DIA com a notação do MER e tem sete entidades: EDITORA, LIVRO, AUTOR, CATEGORIA, EXEMPLAR, EMPRÉSTIMO e USUÁRIO.</p>
+<ul>
+<li><b>EDITORA</b> (Cod_Editora, Nome, Cidade), <b>CATEGORIA</b> (Cod_Categoria, Nome), <b>AUTOR</b> (Cod_Autor, Nome, Nacionalidade), <b>LIVRO</b> (Cod_Livro, ISBN, Título, Ano_Public) e <b>USUÁRIO</b> (Matrícula, Nome, Email, Telefone, Tipo, Situação) são entidades fortes, cada uma com seu atributo-chave sublinhado.</li>
+<li><b>publica</b> (EDITORA 1:N LIVRO): uma editora publica vários livros; cada livro tem uma editora (participação total de LIVRO).</li>
+<li><b>classifica</b> (CATEGORIA 1:N LIVRO): uma categoria agrupa vários livros; cada livro pertence a uma categoria (participação total de LIVRO).</li>
+<li><b>escreve</b> (LIVRO N:N AUTOR), com o atributo de relacionamento <b>Ordem</b>, que indica a posição do autor no livro.</li>
+<li><b>EXEMPLAR</b> é entidade fraca, dependente de LIVRO pelo relacionamento identificador <b>possui</b> (1:N, participação total de EXEMPLAR). Sua chave parcial é <b>Num_Exemplar</b>, sequencial dentro de cada livro. Atributos: Data_Aquisição e Situação.</li>
+<li><b>EMPRÉSTIMO</b> é entidade fraca, dependente de EXEMPLAR (<b>é emprestado em</b>, 1:N) e de USUÁRIO (<b>realiza</b>, 1:N), ambos identificadores e com participação total de EMPRÉSTIMO. Não há código próprio: a chave parcial é <b>(Data_Empréstimo, Hora)</b>. Atributos: Data_Prevista, Data_Devolução e Multa.</li>
+</ul>
+<p>Ajustes em relação ao DER apresentado em 13/11, feitos durante a implementação: o atributo Num_Tombo de EXEMPLAR foi substituído pela chave parcial Num_Exemplar; Cod_Empréstimo foi retirado e a chave parcial de EMPRÉSTIMO passou a ser Data_Empréstimo + Hora.</p>
+
+
+<h2 class="quebra">3 Construção do banco de dados relacional</h2>
+<p>O banco foi implementado no <b>PostgreSQL 16</b>. A tabela abaixo é o Modelo de Dados Relacional (MDR) obtido a partir do DER. Chaves primárias estão sublinhadas e chaves estrangeiras indicadas com →.</p>
+<h3>3.1 Esquema relacional</h3>
+<table>
+<tr><th>Relação</th><th>Atributos</th></tr>
+<tr><td>EDITORA</td><td><u>cod_editora</u>, nome (UNIQUE), cidade</td></tr>
+<tr><td>CATEGORIA</td><td><u>cod_categoria</u>, nome (UNIQUE)</td></tr>
+<tr><td>AUTOR</td><td><u>cod_autor</u>, nome, nacionalidade</td></tr>
+<tr><td>LIVRO</td><td><u>cod_livro</u>, isbn (UNIQUE), titulo, ano_public, cod_editora → EDITORA, cod_categoria → CATEGORIA</td></tr>
+<tr><td>ESCREVE</td><td><u>cod_livro → LIVRO, cod_autor → AUTOR</u>, ordem; UNIQUE (cod_livro, ordem)</td></tr>
+<tr><td>EXEMPLAR</td><td><u>cod_livro → LIVRO, num_exemplar</u>, data_aquisicao, situacao</td></tr>
+<tr><td>USUARIO</td><td><u>matricula</u>, nome, email (UNIQUE), telefone, tipo, situacao</td></tr>
+<tr><td>EMPRESTIMO</td><td><u>cod_livro, num_exemplar, matricula → USUARIO, data_emprestimo, hora</u>, data_prevista, data_devolucao, multa; (cod_livro, num_exemplar) → EXEMPLAR</td></tr>
+</table>
+<h3>3.2 Mapeamento do DER para o MDR</h3>
+<ul>
+<li><b>Entidades fortes</b> (EDITORA, CATEGORIA, AUTOR, LIVRO, USUARIO) viram tabelas com seus atributos; o atributo-chave vira a chave primária. Os códigos são <code>SERIAL</code> (gerados pelo banco) e a matrícula é texto.</li>
+<li><b>Relacionamentos 1:N</b> (publica e classifica): a chave do lado 1 entra como chave estrangeira em LIVRO. Como a participação de LIVRO é total, as colunas são <code>NOT NULL</code>.</li>
+<li><b>Relacionamento N:N</b> (escreve): vira a tabela ESCREVE, com chave primária composta pelas chaves de LIVRO e AUTOR e o atributo <code>ordem</code>. Uma restrição UNIQUE (cod_livro, ordem) impede dois autores na mesma posição.</li>
+<li><b>Entidade fraca EXEMPLAR</b>: recebe a chave do dono (cod_livro) como chave estrangeira, e a chave primária é (cod_livro, num_exemplar). Apagar o livro apaga os exemplares (<code>ON DELETE CASCADE</code>).</li>
+<li><b>Entidade fraca EMPRESTIMO</b>: tem dois donos, então recebe a chave de EXEMPLAR (cod_livro, num_exemplar) e a de USUARIO (matricula). Somadas à chave parcial (data_emprestimo, hora), formam a chave primária de cinco colunas. As FKs usam <code>ON DELETE RESTRICT</code> para preservar o histórico.</li>
+</ul>
+<p>As regras de negócio estruturais foram escritas na DDL com <code>NOT NULL</code>, <code>UNIQUE</code>, <code>CHECK</code> (formato de ISBN, matrícula e e-mail, domínios de tipo e situação, faixas de datas e valores), <code>FOREIGN KEY</code> com <code>ON DELETE RESTRICT/CASCADE</code>, valores <code>DEFAULT</code> e um índice único parcial que permite no máximo um empréstimo em aberto por exemplar. As regras que dependem de outras linhas ou tabelas foram implementadas com gatilhos (seção 3.4).</p>
+
+
+<h3>3.3 Comandos DDL</h3>
+<p class="rot">Comando:</p><pre class="sql" style="font-size:8.3pt;white-space:pre">DROP TABLE IF EXISTS emprestimo CASCADE;
+DROP TABLE IF EXISTS exemplar   CASCADE;
+DROP TABLE IF EXISTS escreve    CASCADE;
+DROP TABLE IF EXISTS livro      CASCADE;
+DROP TABLE IF EXISTS autor      CASCADE;
+DROP TABLE IF EXISTS categoria  CASCADE;
+DROP TABLE IF EXISTS editora    CASCADE;
+DROP TABLE IF EXISTS usuario    CASCADE;
+
+-- ---------------------------------------------------------------------
+-- EDITORA (entidade forte)
+-- ---------------------------------------------------------------------
+CREATE TABLE editora (
+    cod_editora  SERIAL       PRIMARY KEY,
+    nome         VARCHAR(100) NOT NULL,
+    cidade       VARCHAR(80)  NOT NULL,
+    CONSTRAINT uq_editora_nome UNIQUE (nome),
+    CONSTRAINT ck_editora_nome CHECK (length(trim(nome)) &gt; 0)
+);
+
+-- ---------------------------------------------------------------------
+-- CATEGORIA (entidade forte)
+-- ---------------------------------------------------------------------
+CREATE TABLE categoria (
+    cod_categoria SERIAL      PRIMARY KEY,
+    nome          VARCHAR(60) NOT NULL,
+    CONSTRAINT uq_categoria_nome UNIQUE (nome),
+    CONSTRAINT ck_categoria_nome CHECK (length(trim(nome)) &gt; 0)
+);
+
+-- ---------------------------------------------------------------------
+-- AUTOR (entidade forte)
+-- ---------------------------------------------------------------------
+CREATE TABLE autor (
+    cod_autor     SERIAL       PRIMARY KEY,
+    nome          VARCHAR(100) NOT NULL,
+    nacionalidade VARCHAR(50),
+    CONSTRAINT ck_autor_nome CHECK (length(trim(nome)) &gt; 0)
+);</pre><pre class="sql" style="font-size:8.3pt;white-space:pre">-- ---------------------------------------------------------------------
+-- LIVRO (entidade forte)
+--   publica   : EDITORA 1:N LIVRO   -&gt; FK cod_editora
+--   classifica: CATEGORIA 1:N LIVRO -&gt; FK cod_categoria
+-- ---------------------------------------------------------------------
+CREATE TABLE livro (
+    cod_livro     SERIAL       PRIMARY KEY,
+    isbn          VARCHAR(13)  NOT NULL,
+    titulo        VARCHAR(200) NOT NULL,
+    ano_public    INTEGER      NOT NULL,
+    cod_editora   INTEGER      NOT NULL,
+    cod_categoria INTEGER      NOT NULL,
+    CONSTRAINT uq_livro_isbn UNIQUE (isbn),
+    -- ISBN-10 ou ISBN-13, somente dígitos (ISBN-10 pode terminar em X)
+    CONSTRAINT ck_livro_isbn CHECK (isbn ~ &#x27;^([0-9]{9}[0-9X]|[0-9]{13})$&#x27;),
+    CONSTRAINT ck_livro_ano  CHECK (ano_public BETWEEN 1450 AND 2100),
+    CONSTRAINT fk_livro_editora   FOREIGN KEY (cod_editora)
+        REFERENCES editora (cod_editora) ON UPDATE CASCADE ON DELETE RESTRICT,
+    CONSTRAINT fk_livro_categoria FOREIGN KEY (cod_categoria)
+        REFERENCES categoria (cod_categoria) ON UPDATE CASCADE ON DELETE RESTRICT
+);
+
+-- ---------------------------------------------------------------------
+-- ESCREVE (relacionamento N:N LIVRO x AUTOR, com atributo Ordem)
+-- ---------------------------------------------------------------------
+CREATE TABLE escreve (
+    cod_livro INTEGER  NOT NULL,
+    cod_autor INTEGER  NOT NULL,
+    ordem     SMALLINT NOT NULL DEFAULT 1,
+    CONSTRAINT pk_escreve PRIMARY KEY (cod_livro, cod_autor),
+    -- dois autores não podem ocupar a mesma posição no mesmo livro
+    CONSTRAINT uq_escreve_ordem UNIQUE (cod_livro, ordem),
+    CONSTRAINT ck_escreve_ordem CHECK (ordem &gt;= 1),
+    CONSTRAINT fk_escreve_livro FOREIGN KEY (cod_livro)
+        REFERENCES livro (cod_livro) ON UPDATE CASCADE ON DELETE CASCADE,
+    CONSTRAINT fk_escreve_autor FOREIGN KEY (cod_autor)
+        REFERENCES autor (cod_autor) ON UPDATE CASCADE ON DELETE RESTRICT
+);
+
+-- ---------------------------------------------------------------------
+-- EXEMPLAR (entidade fraca de LIVRO, relacionamento identificador &quot;possui&quot;)
+--   chave parcial: num_exemplar (1, 2, 3... sequencial por livro, gerado
+--   por trigger). PK = (cod_livro, num_exemplar)
+-- ---------------------------------------------------------------------
+CREATE TABLE exemplar (
+    cod_livro       INTEGER     NOT NULL,
+    num_exemplar    INTEGER     NOT NULL,
+    data_aquisicao  DATE        NOT NULL DEFAULT CURRENT_DATE,
+    situacao        VARCHAR(12) NOT NULL DEFAULT &#x27;Disponivel&#x27;,
+    CONSTRAINT pk_exemplar PRIMARY KEY (cod_livro, num_exemplar),
+    CONSTRAINT ck_exemplar_num CHECK (num_exemplar &gt;= 1),
+    CONSTRAINT ck_exemplar_situacao
+        CHECK (situacao IN (&#x27;Disponivel&#x27;, &#x27;Emprestado&#x27;, &#x27;Manutencao&#x27;, &#x27;Extraviado&#x27;)),
+    CONSTRAINT ck_exemplar_aquisicao CHECK (data_aquisicao &lt;= CURRENT_DATE),
+    CONSTRAINT fk_exemplar_livro FOREIGN KEY (cod_livro)
+        REFERENCES livro (cod_livro) ON UPDATE CASCADE ON DELETE CASCADE
+);</pre><pre class="sql" style="font-size:8.3pt;white-space:pre">-- ---------------------------------------------------------------------
+-- USUARIO (entidade forte)
+-- ---------------------------------------------------------------------
+CREATE TABLE usuario (
+    matricula VARCHAR(12)  PRIMARY KEY,
+    nome      VARCHAR(100) NOT NULL,
+    email     VARCHAR(120) NOT NULL,
+    telefone  VARCHAR(20),
+    tipo      VARCHAR(10)  NOT NULL DEFAULT &#x27;Aluno&#x27;,
+    situacao  VARCHAR(10)  NOT NULL DEFAULT &#x27;Ativo&#x27;,
+    CONSTRAINT uq_usuario_email UNIQUE (email),
+    CONSTRAINT ck_usuario_email CHECK (email ~ &#x27;^[^@\s]+@[^@\s]+\.[^@\s]+$&#x27;),
+    CONSTRAINT ck_usuario_matricula CHECK (matricula ~ &#x27;^[0-9]{4,12}$&#x27;),
+    CONSTRAINT ck_usuario_tipo CHECK (tipo IN (&#x27;Aluno&#x27;, &#x27;Professor&#x27;, &#x27;Servidor&#x27;)),
+    CONSTRAINT ck_usuario_situacao CHECK (situacao IN (&#x27;Ativo&#x27;, &#x27;Bloqueado&#x27;, &#x27;Inativo&#x27;))
+);
+
+-- ---------------------------------------------------------------------
+-- EMPRESTIMO (entidade fraca de EXEMPLAR e USUARIO)
+--   relacionamentos identificadores: &quot;é emprestado em&quot; e &quot;realiza&quot;
+--   chave parcial: (data_emprestimo, hora)
+--   PK = (cod_livro, num_exemplar, matricula, data_emprestimo, hora)
+-- ---------------------------------------------------------------------
+CREATE TABLE emprestimo (
+    cod_livro        INTEGER      NOT NULL,
+    num_exemplar     INTEGER      NOT NULL,
+    matricula        VARCHAR(12)  NOT NULL,
+    data_emprestimo  DATE         NOT NULL DEFAULT CURRENT_DATE,
+    hora             TIME(0)      NOT NULL DEFAULT LOCALTIME(0),
+    data_prevista    DATE         NOT NULL,           -- preenchida por trigger se omitida
+    data_devolucao   DATE,                            -- NULL = empréstimo em aberto
+    multa            NUMERIC(8,2) NOT NULL DEFAULT 0, -- calculada por trigger
+    CONSTRAINT pk_emprestimo
+        PRIMARY KEY (cod_livro, num_exemplar, matricula, data_emprestimo, hora),
+    CONSTRAINT ck_emprestimo_prevista  CHECK (data_prevista &gt; data_emprestimo),
+    CONSTRAINT ck_emprestimo_devolucao
+        CHECK (data_devolucao IS NULL OR data_devolucao &gt;= data_emprestimo),
+    CONSTRAINT ck_emprestimo_multa CHECK (multa &gt;= 0),
+    CONSTRAINT fk_emprestimo_exemplar FOREIGN KEY (cod_livro, num_exemplar)
+        REFERENCES exemplar (cod_livro, num_exemplar) ON UPDATE CASCADE ON DELETE RESTRICT,
+    CONSTRAINT fk_emprestimo_usuario FOREIGN KEY (matricula)
+        REFERENCES usuario (matricula) ON UPDATE CASCADE ON DELETE RESTRICT
+);
+
+-- índices de apoio às consultas e triggers
+CREATE INDEX ix_livro_editora      ON livro (cod_editora);
+CREATE INDEX ix_livro_categoria    ON livro (cod_categoria);
+CREATE INDEX ix_escreve_autor      ON escreve (cod_autor);
+CREATE INDEX ix_emprestimo_usuario ON emprestimo (matricula);
+-- no máximo UM empréstimo em aberto por exemplar
+CREATE UNIQUE INDEX uq_emprestimo_aberto
+    ON emprestimo (cod_livro, num_exemplar) WHERE data_devolucao IS NULL;</pre>
+<p class="rot">Saída:</p><pre class="out" style="font-size:9.0pt;white-space:pre">DROP TABLE
+DROP TABLE
+DROP TABLE
+DROP TABLE
+DROP TABLE
+DROP TABLE
+DROP TABLE
+DROP TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+NOTICE:  table &quot;emprestimo&quot; does not exist, skipping
+NOTICE:  table &quot;exemplar&quot; does not exist, skipping
+NOTICE:  table &quot;escreve&quot; does not exist, skipping
+NOTICE:  table &quot;livro&quot; does not exist, skipping
+NOTICE:  table &quot;autor&quot; does not exist, skipping
+NOTICE:  table &quot;categoria&quot; does not exist, skipping
+NOTICE:  table &quot;editora&quot; does not exist, skipping
+NOTICE:  table &quot;usuario&quot; does not exist, skipping</pre>
+<p class="rot">Estrutura criada. Para cada tabela foram executadas as consultas abaixo ao catálogo do PostgreSQL (trocando o nome da tabela):</p><pre class="sql" style="font-size:9.0pt;white-space:pre">SELECT column_name AS coluna, data_type AS tipo,
+       character_maximum_length AS tamanho, is_nullable AS aceita_nulo,
+       column_default AS valor_padrao
+  FROM information_schema.columns
+ WHERE table_name = &#x27;editora&#x27;
+ ORDER BY ordinal_position;</pre><pre class="sql" style="font-size:9.0pt;white-space:pre">SELECT conname AS restricao,
+       CASE contype WHEN &#x27;p&#x27; THEN &#x27;PRIMARY KEY&#x27; WHEN &#x27;f&#x27; THEN &#x27;FOREIGN KEY&#x27;
+                    WHEN &#x27;u&#x27; THEN &#x27;UNIQUE&#x27; WHEN &#x27;c&#x27; THEN &#x27;CHECK&#x27; END AS tipo,
+       pg_get_constraintdef(oid) AS definicao
+  FROM pg_constraint
+ WHERE conrelid = &#x27;editora&#x27;::regclass
+ ORDER BY contype DESC, conname;</pre>
+<div class="junto"><h4>Tabela editora: colunas</h4><table class="res"><thead><tr><th>coluna</th><th>tipo</th><th>tamanho</th><th>aceita_nulo</th><th>valor_padrao</th></tr></thead><tbody><tr><td>cod_editora</td><td>integer</td><td>NULL</td><td>NO</td><td>nextval(&#x27;editora_cod_editora_seq&#x27;::regclass)</td></tr><tr><td>nome</td><td>character varying</td><td>100</td><td>NO</td><td>NULL</td></tr><tr><td>cidade</td><td>character varying</td><td>80</td><td>NO</td><td>NULL</td></tr></tbody></table><p class="fonte">(3 linhas)</p></div><div class="junto"><h4>Tabela editora: restrições</h4><table class="res"><thead><tr><th>restricao</th><th>tipo</th><th>definicao</th></tr></thead><tbody><tr><td>uq_editora_nome</td><td>UNIQUE</td><td>UNIQUE (nome)</td></tr><tr><td>editora_pkey</td><td>PRIMARY KEY</td><td>PRIMARY KEY (cod_editora)</td></tr><tr><td>ck_editora_nome</td><td>CHECK</td><td>CHECK ((length(TRIM(BOTH FROM nome)) &gt; 0))</td></tr></tbody></table><p class="fonte">(3 linhas)</p></div><div class="junto"><h4>Tabela categoria: colunas</h4><table class="res"><thead><tr><th>coluna</th><th>tipo</th><th>tamanho</th><th>aceita_nulo</th><th>valor_padrao</th></tr></thead><tbody><tr><td>cod_categoria</td><td>integer</td><td>NULL</td><td>NO</td><td>nextval(&#x27;categoria_cod_categoria_seq&#x27;::regclass)</td></tr><tr><td>nome</td><td>character varying</td><td>60</td><td>NO</td><td>NULL</td></tr></tbody></table><p class="fonte">(2 linhas)</p></div><div class="junto"><h4>Tabela categoria: restrições</h4><table class="res"><thead><tr><th>restricao</th><th>tipo</th><th>definicao</th></tr></thead><tbody><tr><td>uq_categoria_nome</td><td>UNIQUE</td><td>UNIQUE (nome)</td></tr><tr><td>categoria_pkey</td><td>PRIMARY KEY</td><td>PRIMARY KEY (cod_categoria)</td></tr><tr><td>ck_categoria_nome</td><td>CHECK</td><td>CHECK ((length(TRIM(BOTH FROM nome)) &gt; 0))</td></tr></tbody></table><p class="fonte">(3 linhas)</p></div><div class="junto"><h4>Tabela autor: colunas</h4><table class="res"><thead><tr><th>coluna</th><th>tipo</th><th>tamanho</th><th>aceita_nulo</th><th>valor_padrao</th></tr></thead><tbody><tr><td>cod_autor</td><td>integer</td><td>NULL</td><td>NO</td><td>nextval(&#x27;autor_cod_autor_seq&#x27;::regclass)</td></tr><tr><td>nome</td><td>character varying</td><td>100</td><td>NO</td><td>NULL</td></tr><tr><td>nacionalidade</td><td>character varying</td><td>50</td><td>YES</td><td>NULL</td></tr></tbody></table><p class="fonte">(3 linhas)</p></div><div class="junto"><h4>Tabela autor: restrições</h4><table class="res"><thead><tr><th>restricao</th><th>tipo</th><th>definicao</th></tr></thead><tbody><tr><td>autor_pkey</td><td>PRIMARY KEY</td><td>PRIMARY KEY (cod_autor)</td></tr><tr><td>ck_autor_nome</td><td>CHECK</td><td>CHECK ((length(TRIM(BOTH FROM nome)) &gt; 0))</td></tr></tbody></table><p class="fonte">(2 linhas)</p></div><div class="junto"><h4>Tabela livro: colunas</h4><table class="res"><thead><tr><th>coluna</th><th>tipo</th><th>tamanho</th><th>aceita_nulo</th><th>valor_padrao</th></tr></thead><tbody><tr><td>cod_livro</td><td>integer</td><td>NULL</td><td>NO</td><td>nextval(&#x27;livro_cod_livro_seq&#x27;::regclass)</td></tr><tr><td>isbn</td><td>character varying</td><td>13</td><td>NO</td><td>NULL</td></tr><tr><td>titulo</td><td>character varying</td><td>200</td><td>NO</td><td>NULL</td></tr><tr><td>ano_public</td><td>integer</td><td>NULL</td><td>NO</td><td>NULL</td></tr><tr><td>cod_editora</td><td>integer</td><td>NULL</td><td>NO</td><td>NULL</td></tr><tr><td>cod_categoria</td><td>integer</td><td>NULL</td><td>NO</td><td>NULL</td></tr></tbody></table><p class="fonte">(6 linhas)</p></div><div class="junto"><h4>Tabela livro: restrições</h4><table class="res"><thead><tr><th>restricao</th><th>tipo</th><th>definicao</th></tr></thead><tbody><tr><td>uq_livro_isbn</td><td>UNIQUE</td><td>UNIQUE (isbn)</td></tr><tr><td>livro_pkey</td><td>PRIMARY KEY</td><td>PRIMARY KEY (cod_livro)</td></tr><tr><td>fk_livro_categoria</td><td>FOREIGN KEY</td><td>FOREIGN KEY (cod_categoria) REFERENCES categoria(cod_categoria) ON UPDATE CASCADE ON DELETE RESTRICT</td></tr><tr><td>fk_livro_editora</td><td>FOREIGN KEY</td><td>FOREIGN KEY (cod_editora) REFERENCES editora(cod_editora) ON UPDATE CASCADE ON DELETE RESTRICT</td></tr><tr><td>ck_livro_ano</td><td>CHECK</td><td>CHECK (((ano_public &gt;= 1450) AND (ano_public &lt;= 2100)))</td></tr><tr><td>ck_livro_isbn</td><td>CHECK</td><td>CHECK (((isbn)::text ~ &#x27;^([0-9]{9}[0-9X]|[0-9]{13})$&#x27;::text))</td></tr></tbody></table><p class="fonte">(6 linhas)</p></div><div class="junto"><h4>Tabela escreve: colunas</h4><table class="res"><thead><tr><th>coluna</th><th>tipo</th><th>tamanho</th><th>aceita_nulo</th><th>valor_padrao</th></tr></thead><tbody><tr><td>cod_livro</td><td>integer</td><td>NULL</td><td>NO</td><td>NULL</td></tr><tr><td>cod_autor</td><td>integer</td><td>NULL</td><td>NO</td><td>NULL</td></tr><tr><td>ordem</td><td>smallint</td><td>NULL</td><td>NO</td><td>1</td></tr></tbody></table><p class="fonte">(3 linhas)</p></div><div class="junto"><h4>Tabela escreve: restrições</h4><table class="res"><thead><tr><th>restricao</th><th>tipo</th><th>definicao</th></tr></thead><tbody><tr><td>uq_escreve_ordem</td><td>UNIQUE</td><td>UNIQUE (cod_livro, ordem)</td></tr><tr><td>pk_escreve</td><td>PRIMARY KEY</td><td>PRIMARY KEY (cod_livro, cod_autor)</td></tr><tr><td>fk_escreve_autor</td><td>FOREIGN KEY</td><td>FOREIGN KEY (cod_autor) REFERENCES autor(cod_autor) ON UPDATE CASCADE ON DELETE RESTRICT</td></tr><tr><td>fk_escreve_livro</td><td>FOREIGN KEY</td><td>FOREIGN KEY (cod_livro) REFERENCES livro(cod_livro) ON UPDATE CASCADE ON DELETE CASCADE</td></tr><tr><td>ck_escreve_ordem</td><td>CHECK</td><td>CHECK ((ordem &gt;= 1))</td></tr></tbody></table><p class="fonte">(5 linhas)</p></div><div class="junto"><h4>Tabela exemplar: colunas</h4><table class="res"><thead><tr><th>coluna</th><th>tipo</th><th>tamanho</th><th>aceita_nulo</th><th>valor_padrao</th></tr></thead><tbody><tr><td>cod_livro</td><td>integer</td><td>NULL</td><td>NO</td><td>NULL</td></tr><tr><td>num_exemplar</td><td>integer</td><td>NULL</td><td>NO</td><td>NULL</td></tr><tr><td>data_aquisicao</td><td>date</td><td>NULL</td><td>NO</td><td>CURRENT_DATE</td></tr><tr><td>situacao</td><td>character varying</td><td>12</td><td>NO</td><td>&#x27;Disponivel&#x27;::character varying</td></tr></tbody></table><p class="fonte">(4 linhas)</p></div><div class="junto"><h4>Tabela exemplar: restrições</h4><table class="res"><thead><tr><th>restricao</th><th>tipo</th><th>definicao</th></tr></thead><tbody><tr><td>pk_exemplar</td><td>PRIMARY KEY</td><td>PRIMARY KEY (cod_livro, num_exemplar)</td></tr><tr><td>fk_exemplar_livro</td><td>FOREIGN KEY</td><td>FOREIGN KEY (cod_livro) REFERENCES livro(cod_livro) ON UPDATE CASCADE ON DELETE CASCADE</td></tr><tr><td>ck_exemplar_aquisicao</td><td>CHECK</td><td>CHECK ((data_aquisicao &lt;= CURRENT_DATE))</td></tr><tr><td>ck_exemplar_num</td><td>CHECK</td><td>CHECK ((num_exemplar &gt;= 1))</td></tr><tr><td>ck_exemplar_situacao</td><td>CHECK</td><td>CHECK (((situacao)::text = ANY ((ARRAY[&#x27;Disponivel&#x27;::character varying, &#x27;Emprestado&#x27;::character varying, &#x27;Manutencao&#x27;::character varying, &#x27;Extraviado&#x27;::character varying])::text[])))</td></tr></tbody></table><p class="fonte">(5 linhas)</p></div><div class="junto"><h4>Tabela usuario: colunas</h4><table class="res"><thead><tr><th>coluna</th><th>tipo</th><th>tamanho</th><th>aceita_nulo</th><th>valor_padrao</th></tr></thead><tbody><tr><td>matricula</td><td>character varying</td><td>12</td><td>NO</td><td>NULL</td></tr><tr><td>nome</td><td>character varying</td><td>100</td><td>NO</td><td>NULL</td></tr><tr><td>email</td><td>character varying</td><td>120</td><td>NO</td><td>NULL</td></tr><tr><td>telefone</td><td>character varying</td><td>20</td><td>YES</td><td>NULL</td></tr><tr><td>tipo</td><td>character varying</td><td>10</td><td>NO</td><td>&#x27;Aluno&#x27;::character varying</td></tr><tr><td>situacao</td><td>character varying</td><td>10</td><td>NO</td><td>&#x27;Ativo&#x27;::character varying</td></tr></tbody></table><p class="fonte">(6 linhas)</p></div><div class="junto"><h4>Tabela usuario: restrições</h4><table class="res"><thead><tr><th>restricao</th><th>tipo</th><th>definicao</th></tr></thead><tbody><tr><td>uq_usuario_email</td><td>UNIQUE</td><td>UNIQUE (email)</td></tr><tr><td>usuario_pkey</td><td>PRIMARY KEY</td><td>PRIMARY KEY (matricula)</td></tr><tr><td>ck_usuario_email</td><td>CHECK</td><td>CHECK (((email)::text ~ &#x27;^[^@\s]+@[^@\s]+\.[^@\s]+$&#x27;::text))</td></tr><tr><td>ck_usuario_matricula</td><td>CHECK</td><td>CHECK (((matricula)::text ~ &#x27;^[0-9]{4,12}$&#x27;::text))</td></tr><tr><td>ck_usuario_situacao</td><td>CHECK</td><td>CHECK (((situacao)::text = ANY ((ARRAY[&#x27;Ativo&#x27;::character varying, &#x27;Bloqueado&#x27;::character varying, &#x27;Inativo&#x27;::character varying])::text[])))</td></tr><tr><td>ck_usuario_tipo</td><td>CHECK</td><td>CHECK (((tipo)::text = ANY ((ARRAY[&#x27;Aluno&#x27;::character varying, &#x27;Professor&#x27;::character varying, &#x27;Servidor&#x27;::character varying])::text[])))</td></tr></tbody></table><p class="fonte">(6 linhas)</p></div><div class="junto"><h4>Tabela emprestimo: colunas</h4><table class="res"><thead><tr><th>coluna</th><th>tipo</th><th>tamanho</th><th>aceita_nulo</th><th>valor_padrao</th></tr></thead><tbody><tr><td>cod_livro</td><td>integer</td><td>NULL</td><td>NO</td><td>NULL</td></tr><tr><td>num_exemplar</td><td>integer</td><td>NULL</td><td>NO</td><td>NULL</td></tr><tr><td>matricula</td><td>character varying</td><td>12</td><td>NO</td><td>NULL</td></tr><tr><td>data_emprestimo</td><td>date</td><td>NULL</td><td>NO</td><td>CURRENT_DATE</td></tr><tr><td>hora</td><td>time without time zone</td><td>NULL</td><td>NO</td><td>LOCALTIME(0)</td></tr><tr><td>data_prevista</td><td>date</td><td>NULL</td><td>NO</td><td>NULL</td></tr><tr><td>data_devolucao</td><td>date</td><td>NULL</td><td>YES</td><td>NULL</td></tr><tr><td>multa</td><td>numeric</td><td>NULL</td><td>NO</td><td>0</td></tr></tbody></table><p class="fonte">(8 linhas)</p></div><div class="junto"><h4>Tabela emprestimo: restrições</h4><table class="res"><thead><tr><th>restricao</th><th>tipo</th><th>definicao</th></tr></thead><tbody><tr><td>pk_emprestimo</td><td>PRIMARY KEY</td><td>PRIMARY KEY (cod_livro, num_exemplar, matricula, data_emprestimo, hora)</td></tr><tr><td>fk_emprestimo_exemplar</td><td>FOREIGN KEY</td><td>FOREIGN KEY (cod_livro, num_exemplar) REFERENCES exemplar(cod_livro, num_exemplar) ON UPDATE CASCADE ON DELETE RESTRICT</td></tr><tr><td>fk_emprestimo_usuario</td><td>FOREIGN KEY</td><td>FOREIGN KEY (matricula) REFERENCES usuario(matricula) ON UPDATE CASCADE ON DELETE RESTRICT</td></tr><tr><td>ck_emprestimo_devolucao</td><td>CHECK</td><td>CHECK (((data_devolucao IS NULL) OR (data_devolucao &gt;= data_emprestimo)))</td></tr><tr><td>ck_emprestimo_multa</td><td>CHECK</td><td>CHECK ((multa &gt;= (0)::numeric))</td></tr><tr><td>ck_emprestimo_prevista</td><td>CHECK</td><td>CHECK ((data_prevista &gt; data_emprestimo))</td></tr></tbody></table><p class="fonte">(6 linhas)</p></div>
+
+<h3>3.4 Gatilhos</h3>
+<p>Foram criados oito gatilhos, todos em PL/pgSQL. No PostgreSQL, gatilhos BEFORE da mesma tabela disparam em ordem alfabética do nome, por isso os prefixos numéricos.</p>
+<table>
+<tr><th>#</th><th>Gatilho</th><th>Momento</th><th>Regra implementada</th></tr>
+<tr><td>T1</td><td>trg_exemplar_numero</td><td>BEFORE INSERT em exemplar</td><td>Gera num_exemplar = maior número do livro + 1 (regra 5).</td></tr>
+<tr><td>T2</td><td>trg_emp_1_data_prevista</td><td>BEFORE INSERT em emprestimo</td><td>Calcula a data prevista pelo tipo de usuário: 14, 21 ou 30 dias (regra 12).</td></tr>
+<tr><td>T3</td><td>trg_emp_2_exemplar_disponivel</td><td>BEFORE INSERT em emprestimo</td><td>Recusa empréstimo de exemplar que não está Disponível (regra 8).</td></tr>
+<tr><td>T4</td><td>trg_emp_3_usuario_apto</td><td>BEFORE INSERT em emprestimo</td><td>Recusa usuário bloqueado/inativo ou com empréstimo em atraso (regras 9 e 10).</td></tr>
+<tr><td>T5</td><td>trg_emp_4_limite</td><td>BEFORE INSERT em emprestimo</td><td>Limita empréstimos em aberto: 3, 4 ou 5 conforme o tipo (regra 11).</td></tr>
+<tr><td>T6</td><td>trg_emp_5_multa</td><td>BEFORE INSERT/UPDATE em emprestimo</td><td>Calcula a multa de R$ 1,50 por dia de atraso na devolução (regra 13).</td></tr>
+<tr><td>T7</td><td>trg_emp_6_situacao_exemplar</td><td>AFTER INSERT/UPDATE/DELETE em emprestimo</td><td>Marca o exemplar como Emprestado ou Disponível (regra 14).</td></tr>
+<tr><td>T8</td><td>trg_exemplar_protege_situacao</td><td>BEFORE INSERT/UPDATE em exemplar</td><td>Impede marcar Emprestado à mão ou liberar exemplar com empréstimo aberto (regra 14).</td></tr>
+</table>
+
+<p class="rot">Comando:</p><pre class="sql" style="font-size:7.3pt;white-space:pre">CREATE OR REPLACE FUNCTION fn_exemplar_numero() RETURNS trigger AS $$
+BEGIN
+    -- trava a linha do livro para evitar dois inserts com o mesmo número
+    PERFORM 1 FROM livro WHERE cod_livro = NEW.cod_livro FOR UPDATE;
+    SELECT COALESCE(MAX(num_exemplar), 0) + 1
+      INTO NEW.num_exemplar
+      FROM exemplar
+     WHERE cod_livro = NEW.cod_livro;
+    RETURN NEW;
+END;
+$$ LANGUAGE plpgsql;
+
+CREATE TRIGGER trg_exemplar_numero
+BEFORE INSERT ON exemplar
+FOR EACH ROW EXECUTE FUNCTION fn_exemplar_numero();
+
+-- ---------------------------------------------------------------------
+-- T2. Calcula a data prevista de devolução conforme o tipo de usuário
+--     Aluno: 14 dias | Servidor: 21 dias | Professor: 30 dias
+-- ---------------------------------------------------------------------
+CREATE OR REPLACE FUNCTION fn_emprestimo_data_prevista() RETURNS trigger AS $$
+DECLARE
+    v_tipo usuario.tipo%TYPE;
+BEGIN
+    IF NEW.data_prevista IS NULL THEN
+        SELECT tipo INTO v_tipo FROM usuario WHERE matricula = NEW.matricula;
+        NEW.data_prevista := NEW.data_emprestimo + CASE v_tipo
+                                 WHEN &#x27;Professor&#x27; THEN 30
+                                 WHEN &#x27;Servidor&#x27;  THEN 21
+                                 ELSE 14
+                             END;
+    END IF;
+    RETURN NEW;
+END;
+$$ LANGUAGE plpgsql;
+
+CREATE TRIGGER trg_emp_1_data_prevista
+BEFORE INSERT ON emprestimo
+FOR EACH ROW EXECUTE FUNCTION fn_emprestimo_data_prevista();</pre><pre class="sql" style="font-size:7.3pt;white-space:pre">-- ---------------------------------------------------------------------
+-- T3. Impede emprestar um exemplar que não está disponível
+--     (já emprestado, em manutenção ou extraviado)
+-- ---------------------------------------------------------------------
+CREATE OR REPLACE FUNCTION fn_emprestimo_exemplar_disponivel() RETURNS trigger AS $$
+DECLARE
+    v_situacao exemplar.situacao%TYPE;
+BEGIN
+    IF NEW.data_devolucao IS NULL THEN
+        SELECT situacao INTO v_situacao
+          FROM exemplar
+         WHERE cod_livro = NEW.cod_livro AND num_exemplar = NEW.num_exemplar
+           FOR UPDATE;
+        IF v_situacao IS DISTINCT FROM &#x27;Disponivel&#x27; THEN
+            RAISE EXCEPTION &#x27;Exemplar %/% não está disponível (situação: %).&#x27;,
+                NEW.cod_livro, NEW.num_exemplar, COALESCE(v_situacao, &#x27;inexistente&#x27;);
+        END IF;
+    END IF;
+    RETURN NEW;
+END;
+$$ LANGUAGE plpgsql;
+
+CREATE TRIGGER trg_emp_2_exemplar_disponivel
+BEFORE INSERT ON emprestimo
+FOR EACH ROW EXECUTE FUNCTION fn_emprestimo_exemplar_disponivel();
+
+-- ---------------------------------------------------------------------
+-- T4. Bloqueia empréstimo para usuário que não está Ativo ou que possui
+--     empréstimo em atraso (em aberto e com data prevista vencida)
+-- ---------------------------------------------------------------------
+CREATE OR REPLACE FUNCTION fn_emprestimo_usuario_apto() RETURNS trigger AS $$
+DECLARE
+    v_situacao usuario.situacao%TYPE;
+    v_atrasos  INTEGER;
+BEGIN
+    IF NEW.data_devolucao IS NULL THEN
+        SELECT situacao INTO v_situacao FROM usuario WHERE matricula = NEW.matricula;
+        IF v_situacao &lt;&gt; &#x27;Ativo&#x27; THEN
+            RAISE EXCEPTION &#x27;Usuário % está % e não pode pegar livros.&#x27;,
+                NEW.matricula, v_situacao;
+        END IF;
+
+        SELECT COUNT(*) INTO v_atrasos
+          FROM emprestimo
+         WHERE matricula = NEW.matricula
+           AND data_devolucao IS NULL
+           AND data_prevista &lt; CURRENT_DATE;
+        IF v_atrasos &gt; 0 THEN
+            RAISE EXCEPTION &#x27;Usuário % possui % empréstimo(s) em atraso. Devolva antes de pegar outro.&#x27;,
+                NEW.matricula, v_atrasos;
+        END IF;
+    END IF;
+    RETURN NEW;
+END;
+$$ LANGUAGE plpgsql;</pre><pre class="sql" style="font-size:7.3pt;white-space:pre">CREATE TRIGGER trg_emp_3_usuario_apto
+BEFORE INSERT ON emprestimo
+FOR EACH ROW EXECUTE FUNCTION fn_emprestimo_usuario_apto();
+
+-- ---------------------------------------------------------------------
+-- T5. Limita a quantidade de empréstimos em aberto por usuário
+--     Aluno: 3 | Servidor: 4 | Professor: 5
+-- ---------------------------------------------------------------------
+CREATE OR REPLACE FUNCTION fn_emprestimo_limite() RETURNS trigger AS $$
+DECLARE
+    v_tipo   usuario.tipo%TYPE;
+    v_limite INTEGER;
+    v_ativos INTEGER;
+BEGIN
+    IF NEW.data_devolucao IS NULL THEN
+        SELECT tipo INTO v_tipo FROM usuario WHERE matricula = NEW.matricula;
+        v_limite := CASE v_tipo WHEN &#x27;Professor&#x27; THEN 5 WHEN &#x27;Servidor&#x27; THEN 4 ELSE 3 END;
+
+        SELECT COUNT(*) INTO v_ativos
+          FROM emprestimo
+         WHERE matricula = NEW.matricula AND data_devolucao IS NULL;
+
+        IF v_ativos &gt;= v_limite THEN
+            RAISE EXCEPTION &#x27;Usuário % (%) já possui % empréstimos em aberto (limite: %).&#x27;,
+                NEW.matricula, v_tipo, v_ativos, v_limite;
+        END IF;
+    END IF;
+    RETURN NEW;
+END;
+$$ LANGUAGE plpgsql;
+
+CREATE TRIGGER trg_emp_4_limite
+BEFORE INSERT ON emprestimo
+FOR EACH ROW EXECUTE FUNCTION fn_emprestimo_limite();
+
+-- ---------------------------------------------------------------------
+-- T6. Calcula a multa na devolução: R$ 1,50 por dia de atraso
+-- ---------------------------------------------------------------------
+CREATE OR REPLACE FUNCTION fn_emprestimo_multa() RETURNS trigger AS $$
+BEGIN
+    IF NEW.data_devolucao IS NULL THEN
+        NEW.multa := 0;
+    ELSE
+        NEW.multa := GREATEST(NEW.data_devolucao - NEW.data_prevista, 0) * 1.50;
+    END IF;
+    RETURN NEW;
+END;
+$$ LANGUAGE plpgsql;
+
+CREATE TRIGGER trg_emp_5_multa
+BEFORE INSERT OR UPDATE ON emprestimo
+FOR EACH ROW EXECUTE FUNCTION fn_emprestimo_multa();</pre><pre class="sql" style="font-size:7.3pt;white-space:pre">-- ---------------------------------------------------------------------
+-- T7. Mantém a situação do exemplar sincronizada com os empréstimos
+--     empréstimo aberto  -&gt; &#x27;Emprestado&#x27;
+--     devolução/remoção  -&gt; &#x27;Disponivel&#x27;
+-- ---------------------------------------------------------------------
+CREATE OR REPLACE FUNCTION fn_emprestimo_situacao_exemplar() RETURNS trigger AS $$
+BEGIN
+    IF TG_OP IN (&#x27;UPDATE&#x27;, &#x27;DELETE&#x27;) AND OLD.data_devolucao IS NULL THEN
+        UPDATE exemplar SET situacao = &#x27;Disponivel&#x27;
+         WHERE cod_livro = OLD.cod_livro AND num_exemplar = OLD.num_exemplar
+           AND situacao = &#x27;Emprestado&#x27;;
+    END IF;
+    IF TG_OP IN (&#x27;INSERT&#x27;, &#x27;UPDATE&#x27;) AND NEW.data_devolucao IS NULL THEN
+        UPDATE exemplar SET situacao = &#x27;Emprestado&#x27;
+         WHERE cod_livro = NEW.cod_livro AND num_exemplar = NEW.num_exemplar;
+    END IF;
+    RETURN NULL;
+END;
+$$ LANGUAGE plpgsql;
+
+CREATE TRIGGER trg_emp_6_situacao_exemplar
+AFTER INSERT OR UPDATE OR DELETE ON emprestimo
+FOR EACH ROW EXECUTE FUNCTION fn_emprestimo_situacao_exemplar();
+
+-- ---------------------------------------------------------------------
+-- T8. Protege a situação do exemplar: não é possível cadastrá-lo ou
+--     marcá-lo como &#x27;Emprestado&#x27; manualmente, nem tirá-lo de &#x27;Emprestado&#x27;
+--     enquanto houver empréstimo em aberto (só o trigger T7 faz isso).
+-- ---------------------------------------------------------------------
+CREATE OR REPLACE FUNCTION fn_exemplar_protege_situacao() RETURNS trigger AS $$
+BEGIN
+    IF pg_trigger_depth() &gt; 1
+       OR (TG_OP = &#x27;UPDATE&#x27; AND NEW.situacao = OLD.situacao) THEN
+        RETURN NEW;   -- alteração feita pelo T7 ou sem mudança de situação
+    END IF;
+    IF NEW.situacao = &#x27;Emprestado&#x27; THEN
+        RAISE EXCEPTION &#x27;Situação &quot;Emprestado&quot; é definida automaticamente ao registrar um empréstimo.&#x27;;
+    END IF;
+    IF TG_OP = &#x27;UPDATE&#x27; AND EXISTS (SELECT 1 FROM emprestimo
+                WHERE cod_livro = NEW.cod_livro AND num_exemplar = NEW.num_exemplar
+                  AND data_devolucao IS NULL) THEN
+        RAISE EXCEPTION &#x27;Exemplar %/% tem empréstimo em aberto; registre a devolução primeiro.&#x27;,
+            NEW.cod_livro, NEW.num_exemplar;
+    END IF;
+    RETURN NEW;
+END;
+$$ LANGUAGE plpgsql;
+
+CREATE TRIGGER trg_exemplar_protege_situacao
+BEFORE INSERT OR UPDATE ON exemplar
+FOR EACH ROW EXECUTE FUNCTION fn_exemplar_protege_situacao();</pre>
+<p class="rot">Saída:</p><pre class="out" style="font-size:9.0pt;white-space:pre">CREATE FUNCTION
+CREATE TRIGGER
+CREATE FUNCTION
+CREATE TRIGGER
+CREATE FUNCTION
+CREATE TRIGGER
+CREATE FUNCTION
+CREATE TRIGGER
+CREATE FUNCTION
+CREATE TRIGGER
+CREATE FUNCTION
+CREATE TRIGGER
+CREATE FUNCTION
+CREATE TRIGGER
+CREATE FUNCTION
+CREATE TRIGGER</pre>
+<p class="rot">Gatilhos registrados no banco (consulta a information_schema.triggers):</p><table class="res"><thead><tr><th>tabela</th><th>gatilho</th><th>momento</th><th>eventos</th></tr></thead><tbody><tr><td>emprestimo</td><td>trg_emp_1_data_prevista</td><td>BEFORE</td><td>INSERT</td></tr><tr><td>emprestimo</td><td>trg_emp_2_exemplar_disponivel</td><td>BEFORE</td><td>INSERT</td></tr><tr><td>emprestimo</td><td>trg_emp_3_usuario_apto</td><td>BEFORE</td><td>INSERT</td></tr><tr><td>emprestimo</td><td>trg_emp_4_limite</td><td>BEFORE</td><td>INSERT</td></tr><tr><td>emprestimo</td><td>trg_emp_5_multa</td><td>BEFORE</td><td>INSERT, UPDATE</td></tr><tr><td>emprestimo</td><td>trg_emp_6_situacao_exemplar</td><td>AFTER</td><td>INSERT, DELETE, UPDATE</td></tr><tr><td>exemplar</td><td>trg_exemplar_numero</td><td>BEFORE</td><td>INSERT</td></tr><tr><td>exemplar</td><td>trg_exemplar_protege_situacao</td><td>BEFORE</td><td>INSERT, UPDATE</td></tr></tbody></table><p class="fonte">(8 linhas)</p>
+
+<h3>3.5 Testes das regras de negócio</h3>
+<p>Cada gatilho e várias restrições DDL são exercitados dentro de uma transação desfeita no final (ROLLBACK). As linhas <code>ERROR</code> são as recusas esperadas do banco.</p>
+<pre class="out" style="font-size:7.0pt;white-space:pre-wrap">BEGIN;
+BEGIN
+INSERT INTO exemplar (cod_livro) VALUES (1) RETURNING cod_livro, num_exemplar, situacao;
+ cod_livro | num_exemplar |  situacao  
+-----------+--------------+------------
+         1 |            3 | Disponivel
+(1 row)
+
+INSERT 0 1
+INSERT INTO emprestimo (cod_livro, num_exemplar, matricula)
+VALUES (1, 3, &#x27;7007&#x27;)
+RETURNING matricula, data_emprestimo, data_prevista, data_prevista - data_emprestimo AS dias;
+ matricula | data_emprestimo | data_prevista | dias 
+-----------+-----------------+---------------+------
+ 7007      | 2026-12-01      | 2026-12-31    |   30
+(1 row)
+
+INSERT 0 1
+SELECT cod_livro, num_exemplar, situacao FROM exemplar WHERE cod_livro = 1 AND num_exemplar = 3;
+ cod_livro | num_exemplar |  situacao  
+-----------+--------------+------------
+         1 |            3 | Emprestado
+(1 row)</pre><pre class="out" style="font-size:7.0pt;white-space:pre-wrap">SAVEPOINT t3;
+SAVEPOINT
+INSERT INTO emprestimo (cod_livro, num_exemplar, matricula) VALUES (1, 3, &#x27;20241008&#x27;);
+ROLLBACK TO SAVEPOINT t3;
+ROLLBACK
+SAVEPOINT t3b;
+SAVEPOINT
+INSERT INTO emprestimo (cod_livro, num_exemplar, matricula) VALUES (4, 2, &#x27;20241008&#x27;);
+ROLLBACK TO SAVEPOINT t3b;
+ROLLBACK
+SAVEPOINT t4;
+SAVEPOINT
+INSERT INTO emprestimo (cod_livro, num_exemplar, matricula) VALUES (2, 1, &#x27;20211006&#x27;);
+ROLLBACK TO SAVEPOINT t4;
+ROLLBACK
+SAVEPOINT t4b;
+SAVEPOINT
+INSERT INTO emprestimo (cod_livro, num_exemplar, matricula) VALUES (2, 1, &#x27;20222003&#x27;);
+ROLLBACK TO SAVEPOINT t4b;
+ROLLBACK
+INSERT INTO emprestimo (cod_livro, num_exemplar, matricula) VALUES (2, 1, &#x27;20231001&#x27;);
+INSERT 0 1
+INSERT INTO emprestimo (cod_livro, num_exemplar, matricula) VALUES (3, 2, &#x27;20231001&#x27;);
+INSERT 0 1
+SAVEPOINT t5;
+SAVEPOINT
+INSERT INTO emprestimo (cod_livro, num_exemplar, matricula) VALUES (5, 1, &#x27;20231001&#x27;);
+ROLLBACK TO SAVEPOINT t5;
+ROLLBACK
+UPDATE emprestimo
+   SET data_devolucao = data_prevista + 9
+ WHERE matricula = &#x27;7007&#x27; AND cod_livro = 1 AND num_exemplar = 3
+RETURNING matricula, data_prevista, data_devolucao, multa;
+ matricula | data_prevista | data_devolucao | multa 
+-----------+---------------+----------------+-------
+ 7007      | 2026-12-31    | 2027-01-09     | 13.50
+(1 row)
+
+UPDATE 1
+SELECT cod_livro, num_exemplar, situacao FROM exemplar WHERE cod_livro = 1 AND num_exemplar = 3;
+ cod_livro | num_exemplar |  situacao  
+-----------+--------------+------------
+         1 |            3 | Disponivel
+(1 row)</pre><pre class="out" style="font-size:7.0pt;white-space:pre-wrap">SAVEPOINT t8;
+SAVEPOINT
+UPDATE exemplar SET situacao = &#x27;Emprestado&#x27; WHERE cod_livro = 9 AND num_exemplar = 1;
+ROLLBACK TO SAVEPOINT t8;
+ROLLBACK
+SAVEPOINT t8b;
+SAVEPOINT
+UPDATE exemplar SET situacao = &#x27;Disponivel&#x27; WHERE cod_livro = 3 AND num_exemplar = 3;
+ROLLBACK TO SAVEPOINT t8b;
+ROLLBACK
+SAVEPOINT c1;
+SAVEPOINT
+INSERT INTO livro (isbn, titulo, ano_public, cod_editora, cod_categoria) VALUES (&#x27;12-34&#x27;, &#x27;X&#x27;, 2000, 1, 1);
+ROLLBACK TO SAVEPOINT c1;
+ROLLBACK
+SAVEPOINT c2;
+SAVEPOINT
+INSERT INTO usuario (matricula, nome, email) VALUES (&#x27;99999&#x27;, &#x27;Teste&#x27;, &#x27;ana.souza@aluno.cefetmg.br&#x27;);
+ROLLBACK TO SAVEPOINT c2;
+ROLLBACK
+SAVEPOINT c3;
+SAVEPOINT
+DELETE FROM editora WHERE cod_editora = 1;
+ROLLBACK TO SAVEPOINT c3;
+ROLLBACK
+SAVEPOINT c4;
+SAVEPOINT
+UPDATE usuario SET tipo = &#x27;Visitante&#x27; WHERE matricula = &#x27;1001&#x27;;
+ROLLBACK TO SAVEPOINT c4;
+ROLLBACK
+ROLLBACK;
+ROLLBACK
+ERROR:  Exemplar 1/3 não está disponível (situação: Emprestado).
+CONTEXT:  PL/pgSQL function fn_emprestimo_exemplar_disponivel() line 11 at RAISE
+ERROR:  Exemplar 4/2 não está disponível (situação: Manutencao).
+CONTEXT:  PL/pgSQL function fn_emprestimo_exemplar_disponivel() line 11 at RAISE
+ERROR:  Usuário 20211006 está Bloqueado e não pode pegar livros.
+CONTEXT:  PL/pgSQL function fn_emprestimo_usuario_apto() line 9 at RAISE
+ERROR:  Usuário 20222003 possui 1 empréstimo(s) em atraso. Devolva antes de pegar outro.
+CONTEXT:  PL/pgSQL function fn_emprestimo_usuario_apto() line 19 at RAISE
+ERROR:  Usuário 20231001 (Aluno) já possui 3 empréstimos em aberto (limite: 3).
+CONTEXT:  PL/pgSQL function fn_emprestimo_limite() line 16 at RAISE
+ERROR:  Situação &quot;Emprestado&quot; é definida automaticamente ao registrar um empréstimo.
+CONTEXT:  PL/pgSQL function fn_exemplar_protege_situacao() line 8 at RAISE
+ERROR:  Exemplar 3/3 tem empréstimo em aberto; registre a devolução primeiro.
+CONTEXT:  PL/pgSQL function fn_exemplar_protege_situacao() line 13 at RAISE
+ERROR:  new row for relation &quot;livro&quot; violates check constraint &quot;ck_livro_isbn&quot;
+DETAIL:  Failing row contains (10, 12-34, X, 2000, 1, 1).
+ERROR:  duplicate key value violates unique constraint &quot;uq_usuario_email&quot;
+DETAIL:  Key (email)=(ana.souza@aluno.cefetmg.br) already exists.
+ERROR:  update or delete on table &quot;editora&quot; violates foreign key constraint &quot;fk_livro_editora&quot; on table &quot;livro&quot;
+DETAIL:  Key (cod_editora)=(1) is still referenced from table &quot;livro&quot;.
+ERROR:  new row for relation &quot;usuario&quot; violates check constraint &quot;ck_usuario_tipo&quot;
+DETAIL:  Failing row contains (1001, Daniel Rocha, daniel.rocha@cefetmg.br, (31) 3319-1001, Visitante, Ativo).</pre>
+
+<h2 class="quebra">4 Povoamento do banco de dados</h2>
+<p>A carga usa datas relativas a <code>CURRENT_DATE</code>, para que atrasos e multas façam sentido no dia em que o script roda. O número dos exemplares, a data prevista, a multa e a situação dos exemplares não são informados nos INSERTs: são preenchidos pelos gatilhos T1, T2, T6 e T7.</p>
+<p class="rot">Comando:</p><pre class="sql" style="font-size:7.0pt;white-space:pre-wrap">INSERT INTO editora (nome, cidade) VALUES
+    (&#x27;Companhia das Letras&#x27;, &#x27;São Paulo&#x27;),
+    (&#x27;Rocco&#x27;,                &#x27;Rio de Janeiro&#x27;),
+    (&#x27;Pearson&#x27;,              &#x27;São Paulo&#x27;),
+    (&#x27;Elsevier&#x27;,             &#x27;Rio de Janeiro&#x27;),
+    (&#x27;Aleph&#x27;,                &#x27;São Paulo&#x27;),
+    (&#x27;Autêntica&#x27;,            &#x27;Belo Horizonte&#x27;);   -- sem livros (aparece na junção externa)
+
+INSERT INTO categoria (nome) VALUES
+    (&#x27;Romance&#x27;),
+    (&#x27;Fantasia&#x27;),
+    (&#x27;Ficção Científica&#x27;),
+    (&#x27;Banco de Dados&#x27;),
+    (&#x27;Computação&#x27;),
+    (&#x27;Poesia&#x27;);
+
+INSERT INTO autor (nome, nacionalidade) VALUES
+    (&#x27;Machado de Assis&#x27;,    &#x27;Brasileira&#x27;),   -- 1
+    (&#x27;J. K. Rowling&#x27;,       &#x27;Britânica&#x27;),    -- 2
+    (&#x27;George Orwell&#x27;,       &#x27;Britânica&#x27;),    -- 3
+    (&#x27;Ramez Elmasri&#x27;,       &#x27;Egípcia&#x27;),      -- 4
+    (&#x27;Shamkant Navathe&#x27;,    &#x27;Indiana&#x27;),      -- 5
+    (&#x27;Abraham Silberschatz&#x27;,&#x27;Israelense&#x27;),   -- 6
+    (&#x27;Henry F. Korth&#x27;,      &#x27;Americana&#x27;),    -- 7
+    (&#x27;S. Sudarshan&#x27;,        &#x27;Indiana&#x27;),      -- 8
+    (&#x27;Clarice Lispector&#x27;,   &#x27;Brasileira&#x27;),   -- 9
+    (&#x27;Isaac Asimov&#x27;,        &#x27;Americana&#x27;);    -- 10
+
+INSERT INTO livro (isbn, titulo, ano_public, cod_editora, cod_categoria) VALUES
+    (&#x27;9788535911664&#x27;, &#x27;Dom Casmurro&#x27;,                         1899, 1, 1),  -- 1
+    (&#x27;9788535910087&#x27;, &#x27;Memórias Póstumas de Brás Cubas&#x27;,      1881, 1, 1),  -- 2
+    (&#x27;9788532511010&#x27;, &#x27;Harry Potter e a Pedra Filosofal&#x27;,     1997, 2, 2),  -- 3
+    (&#x27;9788535914849&#x27;, &#x27;1984&#x27;,                                 1949, 1, 3),  -- 4
+    (&#x27;9788579360855&#x27;, &#x27;Sistemas de Banco de Dados&#x27;,           2011, 3, 4),  -- 5
+    (&#x27;9788595157552&#x27;, &#x27;Sistema de Banco de Dados&#x27;,            2020, 4, 4),  -- 6
+    (&#x27;9788532508126&#x27;, &#x27;A Hora da Estrela&#x27;,                    1977, 2, 1),  -- 7 (sem exemplares)
+    (&#x27;9788576570264&#x27;, &#x27;Eu, Robô&#x27;,                             1950, 5, 3),  -- 8
+    (&#x27;9788576570660&#x27;, &#x27;Fundação&#x27;,                             1951, 5, 3);  -- 9 (nunca emprestado)
+
+INSERT INTO escreve (cod_livro, cod_autor, ordem) VALUES
+    (1, 1, 1),
+    (2, 1, 1),
+    (3, 2, 1),
+    (4, 3, 1),
+    (5, 4, 1), (5, 5, 2),
+    (6, 6, 1), (6, 7, 2), (6, 8, 3),
+    (7, 9, 1),
+    (8, 10, 1),
+    (9, 10, 1);</pre><pre class="sql" style="font-size:7.0pt;white-space:pre-wrap">-- num_exemplar é omitido: o trigger T1 gera 1, 2, 3... para cada livro
+INSERT INTO exemplar (cod_livro, data_aquisicao) VALUES
+    (1, &#x27;2019-03-10&#x27;), (1, &#x27;2021-08-02&#x27;),
+    (2, &#x27;2018-05-20&#x27;),
+    (3, &#x27;2017-02-14&#x27;), (3, &#x27;2020-09-01&#x27;), (3, &#x27;2023-01-30&#x27;),
+    (4, &#x27;2019-11-11&#x27;), (4, &#x27;2022-06-15&#x27;),
+    (5, &#x27;2016-07-07&#x27;), (5, &#x27;2018-03-03&#x27;), (5, &#x27;2024-02-20&#x27;),
+    (6, &#x27;2021-04-12&#x27;), (6, &#x27;2025-03-05&#x27;),
+    (8, &#x27;2020-10-10&#x27;),
+    (9, &#x27;2022-12-01&#x27;);
+
+-- exemplar em manutenção (não pode ser emprestado)
+UPDATE exemplar SET situacao = &#x27;Manutencao&#x27; WHERE cod_livro = 4 AND num_exemplar = 2;
+
+INSERT INTO usuario (matricula, nome, email, telefone, tipo, situacao) VALUES
+    (&#x27;20231001&#x27;, &#x27;Ana Souza&#x27;,        &#x27;ana.souza@aluno.cefetmg.br&#x27;,     &#x27;(31) 99811-1001&#x27;, &#x27;Aluno&#x27;,     &#x27;Ativo&#x27;),
+    (&#x27;20231002&#x27;, &#x27;Bruno Lima&#x27;,       &#x27;bruno.lima@aluno.cefetmg.br&#x27;,    &#x27;(31) 99822-1002&#x27;, &#x27;Aluno&#x27;,     &#x27;Ativo&#x27;),
+    (&#x27;20222003&#x27;, &#x27;Carla Mendes&#x27;,     &#x27;carla.mendes@aluno.cefetmg.br&#x27;,  &#x27;(31) 99833-2003&#x27;, &#x27;Aluno&#x27;,     &#x27;Ativo&#x27;),
+    (&#x27;1001&#x27;,     &#x27;Daniel Rocha&#x27;,     &#x27;daniel.rocha@cefetmg.br&#x27;,        &#x27;(31) 3319-1001&#x27;,  &#x27;Professor&#x27;, &#x27;Ativo&#x27;),
+    (&#x27;5005&#x27;,     &#x27;Eduarda Pires&#x27;,    &#x27;eduarda.pires@cefetmg.br&#x27;,       &#x27;(31) 3319-5005&#x27;,  &#x27;Servidor&#x27;,  &#x27;Ativo&#x27;),
+    (&#x27;20211006&#x27;, &#x27;Felipe Alves&#x27;,     &#x27;felipe.alves@aluno.cefetmg.br&#x27;,  NULL,              &#x27;Aluno&#x27;,     &#x27;Bloqueado&#x27;),
+    (&#x27;7007&#x27;,     &#x27;Gabriela Torres&#x27;,  &#x27;gabriela.torres@cefetmg.br&#x27;,     &#x27;(31) 3319-7007&#x27;,  &#x27;Professor&#x27;, &#x27;Ativo&#x27;),
+    (&#x27;20241008&#x27;, &#x27;Helena Castro&#x27;,    &#x27;helena.castro@aluno.cefetmg.br&#x27;, &#x27;(31) 99888-4008&#x27;, &#x27;Aluno&#x27;,     &#x27;Ativo&#x27;);
+
+-- Empréstimos já devolvidos (histórico). data_prevista e multa são
+-- calculadas pelos triggers T2 e T6.
+INSERT INTO emprestimo (cod_livro, num_exemplar, matricula, data_emprestimo, hora, data_devolucao) VALUES
+    (2, 1, &#x27;20211006&#x27;, CURRENT_DATE - 100, &#x27;09:05&#x27;, CURRENT_DATE - 60),
+    (1, 1, &#x27;20231001&#x27;, CURRENT_DATE - 90,  &#x27;10:15&#x27;, CURRENT_DATE - 80),
+    (3, 1, &#x27;20231001&#x27;, CURRENT_DATE - 70,  &#x27;14:00&#x27;, CURRENT_DATE - 50),
+    (5, 1, &#x27;1001&#x27;,     CURRENT_DATE - 60,  &#x27;09:30&#x27;, CURRENT_DATE - 35),
+    (5, 2, &#x27;20222003&#x27;, CURRENT_DATE - 60,  &#x27;11:00&#x27;, CURRENT_DATE - 40),
+    (3, 2, &#x27;20231002&#x27;, CURRENT_DATE - 45,  &#x27;16:20&#x27;, CURRENT_DATE - 25),
+    (1, 2, &#x27;5005&#x27;,     CURRENT_DATE - 40,  &#x27;08:45&#x27;, CURRENT_DATE - 30),
+    (4, 1, &#x27;20231002&#x27;, CURRENT_DATE - 38,  &#x27;13:10&#x27;, CURRENT_DATE - 20),
+    (6, 1, &#x27;7007&#x27;,     CURRENT_DATE - 35,  &#x27;10:00&#x27;, CURRENT_DATE - 10),
+    (3, 1, &#x27;20222003&#x27;, CURRENT_DATE - 30,  &#x27;15:00&#x27;, CURRENT_DATE - 12),
+    (8, 1, &#x27;20231001&#x27;, CURRENT_DATE - 28,  &#x27;17:40&#x27;, CURRENT_DATE - 20),
+    (5, 1, &#x27;20231002&#x27;, CURRENT_DATE - 26,  &#x27;12:30&#x27;, CURRENT_DATE - 5);
+
+-- Empréstimos em aberto (o trigger T7 marca os exemplares como &#x27;Emprestado&#x27;)
+INSERT INTO emprestimo (cod_livro, num_exemplar, matricula, data_emprestimo, hora) VALUES
+    (4, 1, &#x27;20222003&#x27;, CURRENT_DATE - 20, &#x27;14:45&#x27;),   -- já vencido: Carla está em atraso
+    (3, 3, &#x27;20231001&#x27;, CURRENT_DATE - 5,  &#x27;10:30&#x27;),
+    (5, 3, &#x27;1001&#x27;,     CURRENT_DATE - 3,  &#x27;09:00&#x27;),
+    (1, 1, &#x27;5005&#x27;,     CURRENT_DATE - 2,  &#x27;11:20&#x27;),
+    (6, 2, &#x27;7007&#x27;,     CURRENT_DATE - 1,  &#x27;16:00&#x27;),
+    (3, 1, &#x27;20231002&#x27;, CURRENT_DATE - 4,  &#x27;08:10&#x27;);</pre>
+<p class="rot">Saída:</p><pre class="out" style="font-size:9.0pt;white-space:pre">INSERT 0 6
+INSERT 0 6
+INSERT 0 10
+INSERT 0 9
+INSERT 0 12
+INSERT 0 15
+UPDATE 1
+INSERT 0 8
+INSERT 0 12
+INSERT 0 6</pre>
+<p class="rot">Quantidade de registros por tabela (mínimo exigido: 5):</p><table class="res"><thead><tr><th>tabela</th><th>registros</th></tr></thead><tbody><tr><td>editora</td><td>6</td></tr><tr><td>categoria</td><td>6</td></tr><tr><td>autor</td><td>10</td></tr><tr><td>livro</td><td>9</td></tr><tr><td>escreve</td><td>12</td></tr><tr><td>exemplar</td><td>15</td></tr><tr><td>usuario</td><td>8</td></tr><tr><td>emprestimo</td><td>18</td></tr></tbody></table><p class="fonte">(8 linhas)</p>
+<h3>Conteúdo das tabelas após o povoamento</h3>
+<div class="junto"><h4>Tabela editora</h4><pre class="sql" style="font-size:9.0pt;white-space:pre">SELECT * FROM editora ORDER BY 1, 2;</pre><table class="res"><thead><tr><th>cod_editora</th><th>nome</th><th>cidade</th></tr></thead><tbody><tr><td>1</td><td>Companhia das Letras</td><td>São Paulo</td></tr><tr><td>2</td><td>Rocco</td><td>Rio de Janeiro</td></tr><tr><td>3</td><td>Pearson</td><td>São Paulo</td></tr><tr><td>4</td><td>Elsevier</td><td>Rio de Janeiro</td></tr><tr><td>5</td><td>Aleph</td><td>São Paulo</td></tr><tr><td>6</td><td>Autêntica</td><td>Belo Horizonte</td></tr></tbody></table><p class="fonte">(6 linhas)</p></div><div class="junto"><h4>Tabela categoria</h4><pre class="sql" style="font-size:9.0pt;white-space:pre">SELECT * FROM categoria ORDER BY 1, 2;</pre><table class="res"><thead><tr><th>cod_categoria</th><th>nome</th></tr></thead><tbody><tr><td>1</td><td>Romance</td></tr><tr><td>2</td><td>Fantasia</td></tr><tr><td>3</td><td>Ficção Científica</td></tr><tr><td>4</td><td>Banco de Dados</td></tr><tr><td>5</td><td>Computação</td></tr><tr><td>6</td><td>Poesia</td></tr></tbody></table><p class="fonte">(6 linhas)</p></div><div class="junto"><h4>Tabela autor</h4><pre class="sql" style="font-size:9.0pt;white-space:pre">SELECT * FROM autor ORDER BY 1, 2;</pre><table class="res"><thead><tr><th>cod_autor</th><th>nome</th><th>nacionalidade</th></tr></thead><tbody><tr><td>1</td><td>Machado de Assis</td><td>Brasileira</td></tr><tr><td>2</td><td>J. K. Rowling</td><td>Britânica</td></tr><tr><td>3</td><td>George Orwell</td><td>Britânica</td></tr><tr><td>4</td><td>Ramez Elmasri</td><td>Egípcia</td></tr><tr><td>5</td><td>Shamkant Navathe</td><td>Indiana</td></tr><tr><td>6</td><td>Abraham Silberschatz</td><td>Israelense</td></tr><tr><td>7</td><td>Henry F. Korth</td><td>Americana</td></tr><tr><td>8</td><td>S. Sudarshan</td><td>Indiana</td></tr><tr><td>9</td><td>Clarice Lispector</td><td>Brasileira</td></tr><tr><td>10</td><td>Isaac Asimov</td><td>Americana</td></tr></tbody></table><p class="fonte">(10 linhas)</p></div><div class="junto"><h4>Tabela livro</h4><pre class="sql" style="font-size:9.0pt;white-space:pre">SELECT * FROM livro ORDER BY 1, 2;</pre><table class="res"><thead><tr><th>cod_livro</th><th>isbn</th><th>titulo</th><th>ano_public</th><th>cod_editora</th><th>cod_categoria</th></tr></thead><tbody><tr><td>1</td><td>9788535911664</td><td>Dom Casmurro</td><td>1899</td><td>1</td><td>1</td></tr><tr><td>2</td><td>9788535910087</td><td>Memórias Póstumas de Brás Cubas</td><td>1881</td><td>1</td><td>1</td></tr><tr><td>3</td><td>9788532511010</td><td>Harry Potter e a Pedra Filosofal</td><td>1997</td><td>2</td><td>2</td></tr><tr><td>4</td><td>9788535914849</td><td>1984</td><td>1949</td><td>1</td><td>3</td></tr><tr><td>5</td><td>9788579360855</td><td>Sistemas de Banco de Dados</td><td>2011</td><td>3</td><td>4</td></tr><tr><td>6</td><td>9788595157552</td><td>Sistema de Banco de Dados</td><td>2020</td><td>4</td><td>4</td></tr><tr><td>7</td><td>9788532508126</td><td>A Hora da Estrela</td><td>1977</td><td>2</td><td>1</td></tr><tr><td>8</td><td>9788576570264</td><td>Eu, Robô</td><td>1950</td><td>5</td><td>3</td></tr><tr><td>9</td><td>9788576570660</td><td>Fundação</td><td>1951</td><td>5</td><td>3</td></tr></tbody></table><p class="fonte">(9 linhas)</p></div><div class="junto"><h4>Tabela escreve</h4><pre class="sql" style="font-size:9.0pt;white-space:pre">SELECT * FROM escreve ORDER BY 1, 2;</pre><table class="res"><thead><tr><th>cod_livro</th><th>cod_autor</th><th>ordem</th></tr></thead><tbody><tr><td>1</td><td>1</td><td>1</td></tr><tr><td>2</td><td>1</td><td>1</td></tr><tr><td>3</td><td>2</td><td>1</td></tr><tr><td>4</td><td>3</td><td>1</td></tr><tr><td>5</td><td>4</td><td>1</td></tr><tr><td>5</td><td>5</td><td>2</td></tr><tr><td>6</td><td>6</td><td>1</td></tr><tr><td>6</td><td>7</td><td>2</td></tr><tr><td>6</td><td>8</td><td>3</td></tr><tr><td>7</td><td>9</td><td>1</td></tr><tr><td>8</td><td>10</td><td>1</td></tr><tr><td>9</td><td>10</td><td>1</td></tr></tbody></table><p class="fonte">(12 linhas)</p></div><div class="junto"><h4>Tabela exemplar</h4><pre class="sql" style="font-size:9.0pt;white-space:pre">SELECT * FROM exemplar ORDER BY 1, 2;</pre><table class="res"><thead><tr><th>cod_livro</th><th>num_exemplar</th><th>data_aquisicao</th><th>situacao</th></tr></thead><tbody><tr><td>1</td><td>1</td><td>2019-03-10</td><td>Emprestado</td></tr><tr><td>1</td><td>2</td><td>2021-08-02</td><td>Disponivel</td></tr><tr><td>2</td><td>1</td><td>2018-05-20</td><td>Disponivel</td></tr><tr><td>3</td><td>1</td><td>2017-02-14</td><td>Emprestado</td></tr><tr><td>3</td><td>2</td><td>2020-09-01</td><td>Disponivel</td></tr><tr><td>3</td><td>3</td><td>2023-01-30</td><td>Emprestado</td></tr><tr><td>4</td><td>1</td><td>2019-11-11</td><td>Emprestado</td></tr><tr><td>4</td><td>2</td><td>2022-06-15</td><td>Manutencao</td></tr><tr><td>5</td><td>1</td><td>2016-07-07</td><td>Disponivel</td></tr><tr><td>5</td><td>2</td><td>2018-03-03</td><td>Disponivel</td></tr><tr><td>5</td><td>3</td><td>2024-02-20</td><td>Emprestado</td></tr><tr><td>6</td><td>1</td><td>2021-04-12</td><td>Disponivel</td></tr><tr><td>6</td><td>2</td><td>2025-03-05</td><td>Emprestado</td></tr><tr><td>8</td><td>1</td><td>2020-10-10</td><td>Disponivel</td></tr><tr><td>9</td><td>1</td><td>2022-12-01</td><td>Disponivel</td></tr></tbody></table><p class="fonte">(15 linhas)</p></div><div class="junto"><h4>Tabela usuario</h4><pre class="sql" style="font-size:9.0pt;white-space:pre">SELECT * FROM usuario ORDER BY 1, 2;</pre><table class="res"><thead><tr><th>matricula</th><th>nome</th><th>email</th><th>telefone</th><th>tipo</th><th>situacao</th></tr></thead><tbody><tr><td>1001</td><td>Daniel Rocha</td><td>daniel.rocha@cefetmg.br</td><td>(31) 3319-1001</td><td>Professor</td><td>Ativo</td></tr><tr><td>20211006</td><td>Felipe Alves</td><td>felipe.alves@aluno.cefetmg.br</td><td>NULL</td><td>Aluno</td><td>Bloqueado</td></tr><tr><td>20222003</td><td>Carla Mendes</td><td>carla.mendes@aluno.cefetmg.br</td><td>(31) 99833-2003</td><td>Aluno</td><td>Ativo</td></tr><tr><td>20231001</td><td>Ana Souza</td><td>ana.souza@aluno.cefetmg.br</td><td>(31) 99811-1001</td><td>Aluno</td><td>Ativo</td></tr><tr><td>20231002</td><td>Bruno Lima</td><td>bruno.lima@aluno.cefetmg.br</td><td>(31) 99822-1002</td><td>Aluno</td><td>Ativo</td></tr><tr><td>20241008</td><td>Helena Castro</td><td>helena.castro@aluno.cefetmg.br</td><td>(31) 99888-4008</td><td>Aluno</td><td>Ativo</td></tr><tr><td>5005</td><td>Eduarda Pires</td><td>eduarda.pires@cefetmg.br</td><td>(31) 3319-5005</td><td>Servidor</td><td>Ativo</td></tr><tr><td>7007</td><td>Gabriela Torres</td><td>gabriela.torres@cefetmg.br</td><td>(31) 3319-7007</td><td>Professor</td><td>Ativo</td></tr></tbody></table><p class="fonte">(8 linhas)</p></div><div class="junto"><h4>Tabela emprestimo</h4><pre class="sql" style="font-size:9.0pt;white-space:pre">SELECT * FROM emprestimo ORDER BY 1, 2;</pre><table class="res"><thead><tr><th>cod_livro</th><th>num_exemplar</th><th>matricula</th><th>data_emprestimo</th><th>hora</th><th>data_prevista</th><th>data_devolucao</th><th>multa</th></tr></thead><tbody><tr><td>1</td><td>1</td><td>5005</td><td>2026-11-29</td><td>11:20:00</td><td>2026-12-20</td><td>NULL</td><td>0.00</td></tr><tr><td>1</td><td>1</td><td>20231001</td><td>2026-09-02</td><td>10:15:00</td><td>2026-09-16</td><td>2026-09-12</td><td>0.00</td></tr><tr><td>1</td><td>2</td><td>5005</td><td>2026-10-22</td><td>08:45:00</td><td>2026-11-12</td><td>2026-11-01</td><td>0.00</td></tr><tr><td>2</td><td>1</td><td>20211006</td><td>2026-08-23</td><td>09:05:00</td><td>2026-09-06</td><td>2026-10-02</td><td>39.00</td></tr><tr><td>3</td><td>1</td><td>20231002</td><td>2026-11-27</td><td>08:10:00</td><td>2026-12-11</td><td>NULL</td><td>0.00</td></tr><tr><td>3</td><td>1</td><td>20231001</td><td>2026-09-22</td><td>14:00:00</td><td>2026-10-06</td><td>2026-10-12</td><td>9.00</td></tr><tr><td>3</td><td>1</td><td>20222003</td><td>2026-11-01</td><td>15:00:00</td><td>2026-11-15</td><td>2026-11-19</td><td>6.00</td></tr><tr><td>3</td><td>2</td><td>20231002</td><td>2026-10-17</td><td>16:20:00</td><td>2026-10-31</td><td>2026-11-06</td><td>9.00</td></tr><tr><td>3</td><td>3</td><td>20231001</td><td>2026-11-26</td><td>10:30:00</td><td>2026-12-10</td><td>NULL</td><td>0.00</td></tr><tr><td>4</td><td>1</td><td>20222003</td><td>2026-11-11</td><td>14:45:00</td><td>2026-11-25</td><td>NULL</td><td>0.00</td></tr><tr><td>4</td><td>1</td><td>20231002</td><td>2026-10-24</td><td>13:10:00</td><td>2026-11-07</td><td>2026-11-11</td><td>6.00</td></tr><tr><td>5</td><td>1</td><td>20231002</td><td>2026-11-05</td><td>12:30:00</td><td>2026-11-19</td><td>2026-11-26</td><td>10.50</td></tr><tr><td>5</td><td>1</td><td>1001</td><td>2026-10-02</td><td>09:30:00</td><td>2026-11-01</td><td>2026-10-27</td><td>0.00</td></tr><tr><td>5</td><td>2</td><td>20222003</td><td>2026-10-02</td><td>11:00:00</td><td>2026-10-16</td><td>2026-10-22</td><td>9.00</td></tr><tr><td>5</td><td>3</td><td>1001</td><td>2026-11-28</td><td>09:00:00</td><td>2026-12-28</td><td>NULL</td><td>0.00</td></tr><tr><td>6</td><td>1</td><td>7007</td><td>2026-10-27</td><td>10:00:00</td><td>2026-11-26</td><td>2026-11-21</td><td>0.00</td></tr><tr><td>6</td><td>2</td><td>7007</td><td>2026-11-30</td><td>16:00:00</td><td>2026-12-30</td><td>NULL</td><td>0.00</td></tr><tr><td>8</td><td>1</td><td>20231001</td><td>2026-11-03</td><td>17:40:00</td><td>2026-11-17</td><td>2026-11-11</td><td>0.00</td></tr></tbody></table><p class="fonte">(18 linhas)</p></div>
+
+<h2 class="quebra">5 Sistema de informação Web</h2>
+<p>O sistema Web foi desenvolvido em <b>Go</b> (biblioteca padrão <code>net/http</code> e <code>html/template</code>) com o driver <b>pgx</b> para PostgreSQL e o CSS Pico. Não foi usado ORM nem gerador de consultas: todo o SQL foi escrito à mão. Cada inclusão, alteração ou remoção mostra na tela o comando SQL executado, e quando o banco recusa uma operação (CHECK, FK, UNIQUE ou gatilho), a mensagem do PostgreSQL é exibida ao usuário.</p>
+<ul>
+<li><b>Inclusão, alteração e remoção em todas as tabelas</b>: editoras, categorias, autores, livros, autoria (escreve), exemplares, usuários e empréstimos. As chaves estrangeiras aparecem como listas de seleção. A devolução de um livro é feita alterando o empréstimo e preenchendo a data de devolução.</li>
+<li><b>Acervo</b>: página inicial com os livros em cards, capa (obtida da Open Library pelo ISBN e guardada localmente), autores, editora e exemplares livres, com busca e filtro por categoria.</li>
+<li><b>Relatórios</b>: executa as cinco consultas da seção 6 e mostra o SQL e o resultado.</li>
+</ul>
+
+<figure><p class="legenda">Figura 2 – Página inicial (Acervo): livros com capa, autores e exemplares disponíveis</p><img src="tela-acervo.png" class="tela"><p class="fonte">Fonte: elaborado pelos autores.</p></figure><figure><p class="legenda">Figura 3 – Listagem de empréstimos, com o SQL executado após uma inclusão</p><img src="tela-emprestimos.png" class="tela"><p class="fonte">Fonte: elaborado pelos autores.</p></figure><figure><p class="legenda">Figura 4 – Inclusão recusada pelo banco: o trigger T4 bloqueia usuário com atraso</p><img src="tela-erro-trigger.png" class="tela"><p class="fonte">Fonte: elaborado pelos autores.</p></figure><figure><p class="legenda">Figura 5 – Formulário de alteração de empréstimo (registro de devolução)</p><img src="tela-form.png" class="tela"><p class="fonte">Fonte: elaborado pelos autores.</p></figure><figure><p class="legenda">Figura 6 – Página de relatórios: SQL e resultado de cada consulta</p><img src="tela-relatorios.png" class="tela"><p class="fonte">Fonte: elaborado pelos autores.</p></figure>
+
+<h2 class="quebra">6 Relatórios</h2>
+<p>As cinco consultas abaixo também estão disponíveis na página <b>Relatórios</b> do sistema, que executa cada uma e mostra o SQL e o resultado. As saídas abaixo foram obtidas no psql com os dados iniciais.</p>
+<div class="junto"><h3>6.1 Junção interna: histórico de empréstimos</h3><p>INNER JOIN entre 5 tabelas (emprestimo, usuario, exemplar, livro, editora). Lista cada empréstimo com o nome do usuário, o título do livro e a editora.</p><p class="rot">Comando:</p><pre class="sql" style="font-size:9.0pt;white-space:pre">SELECT u.nome            AS usuario,
+       u.tipo,
+       l.titulo,
+       ex.num_exemplar   AS exemplar,
+       ed.nome           AS editora,
+       emp.data_emprestimo,
+       emp.data_prevista,
+       emp.data_devolucao,
+       emp.multa
+  FROM emprestimo emp
+  JOIN usuario  u  ON u.matricula     = emp.matricula
+  JOIN exemplar ex ON ex.cod_livro    = emp.cod_livro
+                  AND ex.num_exemplar = emp.num_exemplar
+  JOIN livro    l  ON l.cod_livro     = ex.cod_livro
+  JOIN editora  ed ON ed.cod_editora  = l.cod_editora
+ ORDER BY emp.data_emprestimo DESC, emp.hora DESC;</pre></div><div class="junto"><p class="rot">Saída:</p><table class="res"><thead><tr><th>usuario</th><th>tipo</th><th>titulo</th><th>exemplar</th><th>editora</th><th>data_emprestimo</th><th>data_prevista</th><th>data_devolucao</th><th>multa</th></tr></thead><tbody><tr><td>Gabriela Torres</td><td>Professor</td><td>Sistema de Banco de Dados</td><td>2</td><td>Elsevier</td><td>2026-11-30</td><td>2026-12-30</td><td>NULL</td><td>0.00</td></tr><tr><td>Eduarda Pires</td><td>Servidor</td><td>Dom Casmurro</td><td>1</td><td>Companhia das Letras</td><td>2026-11-29</td><td>2026-12-20</td><td>NULL</td><td>0.00</td></tr><tr><td>Daniel Rocha</td><td>Professor</td><td>Sistemas de Banco de Dados</td><td>3</td><td>Pearson</td><td>2026-11-28</td><td>2026-12-28</td><td>NULL</td><td>0.00</td></tr><tr><td>Bruno Lima</td><td>Aluno</td><td>Harry Potter e a Pedra Filosofal</td><td>1</td><td>Rocco</td><td>2026-11-27</td><td>2026-12-11</td><td>NULL</td><td>0.00</td></tr><tr><td>Ana Souza</td><td>Aluno</td><td>Harry Potter e a Pedra Filosofal</td><td>3</td><td>Rocco</td><td>2026-11-26</td><td>2026-12-10</td><td>NULL</td><td>0.00</td></tr><tr><td>Carla Mendes</td><td>Aluno</td><td>1984</td><td>1</td><td>Companhia das Letras</td><td>2026-11-11</td><td>2026-11-25</td><td>NULL</td><td>0.00</td></tr><tr><td>Bruno Lima</td><td>Aluno</td><td>Sistemas de Banco de Dados</td><td>1</td><td>Pearson</td><td>2026-11-05</td><td>2026-11-19</td><td>2026-11-26</td><td>10.50</td></tr><tr><td>Ana Souza</td><td>Aluno</td><td>Eu, Robô</td><td>1</td><td>Aleph</td><td>2026-11-03</td><td>2026-11-17</td><td>2026-11-11</td><td>0.00</td></tr><tr><td>Carla Mendes</td><td>Aluno</td><td>Harry Potter e a Pedra Filosofal</td><td>1</td><td>Rocco</td><td>2026-11-01</td><td>2026-11-15</td><td>2026-11-19</td><td>6.00</td></tr><tr><td>Gabriela Torres</td><td>Professor</td><td>Sistema de Banco de Dados</td><td>1</td><td>Elsevier</td><td>2026-10-27</td><td>2026-11-26</td><td>2026-11-21</td><td>0.00</td></tr><tr><td>Bruno Lima</td><td>Aluno</td><td>1984</td><td>1</td><td>Companhia das Letras</td><td>2026-10-24</td><td>2026-11-07</td><td>2026-11-11</td><td>6.00</td></tr><tr><td>Eduarda Pires</td><td>Servidor</td><td>Dom Casmurro</td><td>2</td><td>Companhia das Letras</td><td>2026-10-22</td><td>2026-11-12</td><td>2026-11-01</td><td>0.00</td></tr><tr><td>Bruno Lima</td><td>Aluno</td><td>Harry Potter e a Pedra Filosofal</td><td>2</td><td>Rocco</td><td>2026-10-17</td><td>2026-10-31</td><td>2026-11-06</td><td>9.00</td></tr><tr><td>Carla Mendes</td><td>Aluno</td><td>Sistemas de Banco de Dados</td><td>2</td><td>Pearson</td><td>2026-10-02</td><td>2026-10-16</td><td>2026-10-22</td><td>9.00</td></tr><tr><td>Daniel Rocha</td><td>Professor</td><td>Sistemas de Banco de Dados</td><td>1</td><td>Pearson</td><td>2026-10-02</td><td>2026-11-01</td><td>2026-10-27</td><td>0.00</td></tr><tr><td>Ana Souza</td><td>Aluno</td><td>Harry Potter e a Pedra Filosofal</td><td>1</td><td>Rocco</td><td>2026-09-22</td><td>2026-10-06</td><td>2026-10-12</td><td>9.00</td></tr><tr><td>Ana Souza</td><td>Aluno</td><td>Dom Casmurro</td><td>1</td><td>Companhia das Letras</td><td>2026-09-02</td><td>2026-09-16</td><td>2026-09-12</td><td>0.00</td></tr><tr><td>Felipe Alves</td><td>Aluno</td><td>Memórias Póstumas de Brás Cubas</td><td>1</td><td>Companhia das Letras</td><td>2026-08-23</td><td>2026-09-06</td><td>2026-10-02</td><td>39.00</td></tr></tbody></table><p class="fonte">(18 linhas)</p></div><div class="junto"><h3>6.2 Junção externa: situação de todos os livros e exemplares</h3><p>LEFT JOIN a partir de livro: aparecem também livros sem exemplares (ex.: &quot;A Hora da Estrela&quot;) e exemplares sem empréstimo em aberto (colunas do empréstimo ficam NULL).</p><p class="rot">Comando:</p><pre class="sql" style="font-size:9.0pt;white-space:pre">SELECT l.titulo,
+       c.nome            AS categoria,
+       ex.num_exemplar   AS exemplar,
+       ex.situacao,
+       u.nome            AS com_usuario,
+       emp.data_prevista AS devolver_ate
+  FROM livro l
+  JOIN categoria c        ON c.cod_categoria  = l.cod_categoria
+  LEFT JOIN exemplar ex   ON ex.cod_livro     = l.cod_livro
+  LEFT JOIN emprestimo emp ON emp.cod_livro   = ex.cod_livro
+                          AND emp.num_exemplar = ex.num_exemplar
+                          AND emp.data_devolucao IS NULL
+  LEFT JOIN usuario u     ON u.matricula      = emp.matricula
+ ORDER BY l.titulo, ex.num_exemplar;</pre></div><div class="junto"><p class="rot">Saída:</p><table class="res"><thead><tr><th>titulo</th><th>categoria</th><th>exemplar</th><th>situacao</th><th>com_usuario</th><th>devolver_ate</th></tr></thead><tbody><tr><td>1984</td><td>Ficção Científica</td><td>1</td><td>Emprestado</td><td>Carla Mendes</td><td>2026-11-25</td></tr><tr><td>1984</td><td>Ficção Científica</td><td>2</td><td>Manutencao</td><td>NULL</td><td>NULL</td></tr><tr><td>A Hora da Estrela</td><td>Romance</td><td>NULL</td><td>NULL</td><td>NULL</td><td>NULL</td></tr><tr><td>Dom Casmurro</td><td>Romance</td><td>1</td><td>Emprestado</td><td>Eduarda Pires</td><td>2026-12-20</td></tr><tr><td>Dom Casmurro</td><td>Romance</td><td>2</td><td>Disponivel</td><td>NULL</td><td>NULL</td></tr><tr><td>Eu, Robô</td><td>Ficção Científica</td><td>1</td><td>Disponivel</td><td>NULL</td><td>NULL</td></tr><tr><td>Fundação</td><td>Ficção Científica</td><td>1</td><td>Disponivel</td><td>NULL</td><td>NULL</td></tr><tr><td>Harry Potter e a Pedra Filosofal</td><td>Fantasia</td><td>1</td><td>Emprestado</td><td>Bruno Lima</td><td>2026-12-11</td></tr><tr><td>Harry Potter e a Pedra Filosofal</td><td>Fantasia</td><td>2</td><td>Disponivel</td><td>NULL</td><td>NULL</td></tr><tr><td>Harry Potter e a Pedra Filosofal</td><td>Fantasia</td><td>3</td><td>Emprestado</td><td>Ana Souza</td><td>2026-12-10</td></tr><tr><td>Memórias Póstumas de Brás Cubas</td><td>Romance</td><td>1</td><td>Disponivel</td><td>NULL</td><td>NULL</td></tr><tr><td>Sistema de Banco de Dados</td><td>Banco de Dados</td><td>1</td><td>Disponivel</td><td>NULL</td><td>NULL</td></tr><tr><td>Sistema de Banco de Dados</td><td>Banco de Dados</td><td>2</td><td>Emprestado</td><td>Gabriela Torres</td><td>2026-12-30</td></tr><tr><td>Sistemas de Banco de Dados</td><td>Banco de Dados</td><td>1</td><td>Disponivel</td><td>NULL</td><td>NULL</td></tr><tr><td>Sistemas de Banco de Dados</td><td>Banco de Dados</td><td>2</td><td>Disponivel</td><td>NULL</td><td>NULL</td></tr><tr><td>Sistemas de Banco de Dados</td><td>Banco de Dados</td><td>3</td><td>Emprestado</td><td>Daniel Rocha</td><td>2026-12-28</td></tr></tbody></table><p class="fonte">(16 linhas)</p></div><div class="junto"><h3>6.3 GROUP BY: movimento por categoria</h3><p>Agrupa as junções categoria → livro → exemplar → emprestimo (externas, para manter categorias sem movimento) e calcula, por categoria, quantos livros, exemplares e empréstimos existem e o total de multas.</p><p class="rot">Comando:</p><pre class="sql" style="font-size:9.0pt;white-space:pre">SELECT c.nome                                          AS categoria,
+       COUNT(DISTINCT l.cod_livro)                     AS livros,
+       COUNT(DISTINCT ex.cod_livro || &#x27;/&#x27; || ex.num_exemplar)  AS exemplares,
+       COUNT(emp.matricula)                            AS emprestimos,
+       COALESCE(SUM(emp.multa), 0)                     AS total_multas
+  FROM categoria c
+  LEFT JOIN livro l        ON l.cod_categoria   = c.cod_categoria
+  LEFT JOIN exemplar ex    ON ex.cod_livro      = l.cod_livro
+  LEFT JOIN emprestimo emp ON emp.cod_livro     = ex.cod_livro
+                          AND emp.num_exemplar  = ex.num_exemplar
+ GROUP BY c.cod_categoria, c.nome
+ ORDER BY emprestimos DESC, c.nome;</pre></div><div class="junto"><p class="rot">Saída:</p><table class="res"><thead><tr><th>categoria</th><th>livros</th><th>exemplares</th><th>emprestimos</th><th>total_multas</th></tr></thead><tbody><tr><td>Banco de Dados</td><td>2</td><td>5</td><td>6</td><td>19.50</td></tr><tr><td>Fantasia</td><td>1</td><td>3</td><td>5</td><td>24.00</td></tr><tr><td>Romance</td><td>3</td><td>3</td><td>4</td><td>39.00</td></tr><tr><td>Ficção Científica</td><td>3</td><td>4</td><td>3</td><td>6.00</td></tr><tr><td>Computação</td><td>0</td><td>0</td><td>0</td><td>0</td></tr><tr><td>Poesia</td><td>0</td><td>0</td><td>0</td><td>0</td></tr></tbody></table><p class="fonte">(6 linhas)</p></div><div class="junto"><h3>6.4 HAVING: categorias mais procuradas</h3><p>Mesma consulta agrupada do relatório 3, filtrando com HAVING apenas as categorias com pelo menos 4 empréstimos.</p><p class="rot">Comando:</p><pre class="sql" style="font-size:9.0pt;white-space:pre">SELECT c.nome                                          AS categoria,
+       COUNT(DISTINCT l.cod_livro)                     AS livros,
+       COUNT(DISTINCT ex.cod_livro || &#x27;/&#x27; || ex.num_exemplar)  AS exemplares,
+       COUNT(emp.matricula)                            AS emprestimos,
+       COALESCE(SUM(emp.multa), 0)                     AS total_multas
+  FROM categoria c
+  LEFT JOIN livro l        ON l.cod_categoria   = c.cod_categoria
+  LEFT JOIN exemplar ex    ON ex.cod_livro      = l.cod_livro
+  LEFT JOIN emprestimo emp ON emp.cod_livro     = ex.cod_livro
+                          AND emp.num_exemplar  = ex.num_exemplar
+ GROUP BY c.cod_categoria, c.nome
+HAVING COUNT(emp.matricula) &gt;= 4
+ ORDER BY emprestimos DESC, c.nome;</pre></div><div class="junto"><p class="rot">Saída:</p><table class="res"><thead><tr><th>categoria</th><th>livros</th><th>exemplares</th><th>emprestimos</th><th>total_multas</th></tr></thead><tbody><tr><td>Banco de Dados</td><td>2</td><td>5</td><td>6</td><td>19.50</td></tr><tr><td>Fantasia</td><td>1</td><td>3</td><td>5</td><td>24.00</td></tr><tr><td>Romance</td><td>3</td><td>3</td><td>4</td><td>39.00</td></tr></tbody></table><p class="fonte">(3 linhas)</p></div><div class="junto"><h3>6.5 Subconsulta: livros emprestados acima da média</h3><p>Subconsulta correlacionada conta os empréstimos de cada livro; outra subconsulta (na cláusula WHERE) calcula a média de empréstimos por livro. Mostra só os livros acima da média.</p><p class="rot">Comando:</p><pre class="sql" style="font-size:9.0pt;white-space:pre">SELECT l.titulo,
+       a.nome AS autor_principal,
+       (SELECT COUNT(*) FROM emprestimo emp
+         WHERE emp.cod_livro = l.cod_livro) AS emprestimos,
+       (SELECT ROUND(AVG(t.qtd), 2)
+          FROM (SELECT COUNT(e2.matricula) AS qtd
+                  FROM livro l2
+                  LEFT JOIN emprestimo e2 ON e2.cod_livro = l2.cod_livro
+                 GROUP BY l2.cod_livro) t) AS media_geral
+  FROM livro l
+  JOIN escreve es ON es.cod_livro = l.cod_livro AND es.ordem = 1
+  JOIN autor   a  ON a.cod_autor  = es.cod_autor
+ WHERE (SELECT COUNT(*) FROM emprestimo emp
+         WHERE emp.cod_livro = l.cod_livro)
+     &gt; (SELECT AVG(t.qtd)
+          FROM (SELECT COUNT(e2.matricula) AS qtd
+                  FROM livro l2
+                  LEFT JOIN emprestimo e2 ON e2.cod_livro = l2.cod_livro
+                 GROUP BY l2.cod_livro) t)
+ ORDER BY emprestimos DESC;</pre></div><div class="junto"><p class="rot">Saída:</p><table class="res"><thead><tr><th>titulo</th><th>autor_principal</th><th>emprestimos</th><th>media_geral</th></tr></thead><tbody><tr><td>Harry Potter e a Pedra Filosofal</td><td>J. K. Rowling</td><td>5</td><td>2.00</td></tr><tr><td>Sistemas de Banco de Dados</td><td>Ramez Elmasri</td><td>4</td><td>2.00</td></tr><tr><td>Dom Casmurro</td><td>Machado de Assis</td><td>3</td><td>2.00</td></tr></tbody></table><p class="fonte">(3 linhas)</p></div>
+
+<h2 class="quebra">7 Vídeo de apresentação do sistema</h2>
+<div class="video">Link do vídeo: <b><a href="https://youtu.be/OP36isfcS6M">https://youtu.be/OP36isfcS6M</a></b></div>
+
+</body></html>

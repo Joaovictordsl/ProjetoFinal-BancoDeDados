@@ -1,0 +1,22 @@
+<p>O banco foi implementado no <b>PostgreSQL 16</b>. A tabela abaixo é o Modelo de Dados Relacional (MDR) obtido a partir do DER. Chaves primárias estão sublinhadas e chaves estrangeiras indicadas com →.</p>
+<h3>3.1 Esquema relacional</h3>
+<table>
+<tr><th>Relação</th><th>Atributos</th></tr>
+<tr><td>EDITORA</td><td><u>cod_editora</u>, nome (UNIQUE), cidade</td></tr>
+<tr><td>CATEGORIA</td><td><u>cod_categoria</u>, nome (UNIQUE)</td></tr>
+<tr><td>AUTOR</td><td><u>cod_autor</u>, nome, nacionalidade</td></tr>
+<tr><td>LIVRO</td><td><u>cod_livro</u>, isbn (UNIQUE), titulo, ano_public, cod_editora → EDITORA, cod_categoria → CATEGORIA</td></tr>
+<tr><td>ESCREVE</td><td><u>cod_livro → LIVRO, cod_autor → AUTOR</u>, ordem; UNIQUE (cod_livro, ordem)</td></tr>
+<tr><td>EXEMPLAR</td><td><u>cod_livro → LIVRO, num_exemplar</u>, data_aquisicao, situacao</td></tr>
+<tr><td>USUARIO</td><td><u>matricula</u>, nome, email (UNIQUE), telefone, tipo, situacao</td></tr>
+<tr><td>EMPRESTIMO</td><td><u>cod_livro, num_exemplar, matricula → USUARIO, data_emprestimo, hora</u>, data_prevista, data_devolucao, multa; (cod_livro, num_exemplar) → EXEMPLAR</td></tr>
+</table>
+<h3>3.2 Mapeamento do DER para o MDR</h3>
+<ul>
+<li><b>Entidades fortes</b> (EDITORA, CATEGORIA, AUTOR, LIVRO, USUARIO) viram tabelas com seus atributos; o atributo-chave vira a chave primária. Os códigos são <code>SERIAL</code> (gerados pelo banco) e a matrícula é texto.</li>
+<li><b>Relacionamentos 1:N</b> (publica e classifica): a chave do lado 1 entra como chave estrangeira em LIVRO. Como a participação de LIVRO é total, as colunas são <code>NOT NULL</code>.</li>
+<li><b>Relacionamento N:N</b> (escreve): vira a tabela ESCREVE, com chave primária composta pelas chaves de LIVRO e AUTOR e o atributo <code>ordem</code>. Uma restrição UNIQUE (cod_livro, ordem) impede dois autores na mesma posição.</li>
+<li><b>Entidade fraca EXEMPLAR</b>: recebe a chave do dono (cod_livro) como chave estrangeira, e a chave primária é (cod_livro, num_exemplar). Apagar o livro apaga os exemplares (<code>ON DELETE CASCADE</code>).</li>
+<li><b>Entidade fraca EMPRESTIMO</b>: tem dois donos, então recebe a chave de EXEMPLAR (cod_livro, num_exemplar) e a de USUARIO (matricula). Somadas à chave parcial (data_emprestimo, hora), formam a chave primária de cinco colunas. As FKs usam <code>ON DELETE RESTRICT</code> para preservar o histórico.</li>
+</ul>
+<p>As regras de negócio estruturais foram escritas na DDL com <code>NOT NULL</code>, <code>UNIQUE</code>, <code>CHECK</code> (formato de ISBN, matrícula e e-mail, domínios de tipo e situação, faixas de datas e valores), <code>FOREIGN KEY</code> com <code>ON DELETE RESTRICT/CASCADE</code>, valores <code>DEFAULT</code> e um índice único parcial que permite no máximo um empréstimo em aberto por exemplar. As regras que dependem de outras linhas ou tabelas foram implementadas com gatilhos (seção 3.4).</p>

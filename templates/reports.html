@@ -1,0 +1,18 @@
+{{template "head" .}}
+<h1>Relatórios</h1><p class="sub">Cada relatório mostra o comando SQL e o resultado, lidos de db/04_relatorios.sql.</p>
+<div class="painel">{{range .Reports}}<a href="#{{.Title}}">{{.Title}}</a><br>{{end}}</div>
+{{range .Reports}}
+<article id="{{.Title}}">
+  <header><h3>{{.Title}}</h3><small>{{.Desc}}</small></header>
+  <pre class="sql">{{.SQL}}</pre>
+  {{with .Err}}<div class="err">{{.}}</div>{{end}}
+  {{with .Result}}
+  <p><small>{{len .Rows}} linha(s)</small></p>
+  <div class="table-wrap"><table class="striped">
+    <thead><tr>{{range .Cols}}<th>{{.}}</th>{{end}}</tr></thead>
+    <tbody>{{range .Rows}}<tr>{{range .}}{{if isNull .}}<td class="null">NULL</td>{{else}}<td>{{deref .}}</td>{{end}}{{end}}</tr>{{end}}</tbody>
+  </table></div>
+  {{end}}
+</article>
+{{end}}
+{{template "foot" .}}

@@ -1,0 +1,10 @@
+<p>O DER foi feito na ferramenta DIA com a notação do MER e tem sete entidades: EDITORA, LIVRO, AUTOR, CATEGORIA, EXEMPLAR, EMPRÉSTIMO e USUÁRIO.</p>
+<ul>
+<li><b>EDITORA</b> (Cod_Editora, Nome, Cidade), <b>CATEGORIA</b> (Cod_Categoria, Nome), <b>AUTOR</b> (Cod_Autor, Nome, Nacionalidade), <b>LIVRO</b> (Cod_Livro, ISBN, Título, Ano_Public) e <b>USUÁRIO</b> (Matrícula, Nome, Email, Telefone, Tipo, Situação) são entidades fortes, cada uma com seu atributo-chave sublinhado.</li>
+<li><b>publica</b> (EDITORA 1:N LIVRO): uma editora publica vários livros; cada livro tem uma editora (participação total de LIVRO).</li>
+<li><b>classifica</b> (CATEGORIA 1:N LIVRO): uma categoria agrupa vários livros; cada livro pertence a uma categoria (participação total de LIVRO).</li>
+<li><b>escreve</b> (LIVRO N:N AUTOR), com o atributo de relacionamento <b>Ordem</b>, que indica a posição do autor no livro.</li>
+<li><b>EXEMPLAR</b> é entidade fraca, dependente de LIVRO pelo relacionamento identificador <b>possui</b> (1:N, participação total de EXEMPLAR). Sua chave parcial é <b>Num_Exemplar</b>, sequencial dentro de cada livro. Atributos: Data_Aquisição e Situação.</li>
+<li><b>EMPRÉSTIMO</b> é entidade fraca, dependente de EXEMPLAR (<b>é emprestado em</b>, 1:N) e de USUÁRIO (<b>realiza</b>, 1:N), ambos identificadores e com participação total de EMPRÉSTIMO. Não há código próprio: a chave parcial é <b>(Data_Empréstimo, Hora)</b>. Atributos: Data_Prevista, Data_Devolução e Multa.</li>
+</ul>
+<p>Ajustes em relação ao DER apresentado em 13/11, feitos durante a implementação: o atributo Num_Tombo de EXEMPLAR foi substituído pela chave parcial Num_Exemplar; Cod_Empréstimo foi retirado e a chave parcial de EMPRÉSTIMO passou a ser Data_Empréstimo + Hora.</p>

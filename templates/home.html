@@ -1,0 +1,58 @@
+{{template "head" .}}
+<h1>Acervo</h1>
+<p class="sub">Livros cadastrados, com capa, autores e exemplares disponíveis.</p>
+{{with .Stats}}
+<div class="stats">
+  <div class="stat"><b>{{.livros}}</b><span>livros</span></div>
+  <div class="stat"><b>{{.exemplares}}</b><span>exemplares</span></div>
+  <div class="stat"><b>{{.usuarios}}</b><span>usuários</span></div>
+  <div class="stat"><b>{{.em_aberto}}</b><span>empréstimos em aberto</span></div>
+  <div class="stat alerta"><b>{{.atrasados}}</b><span>em atraso</span></div>
+</div>
+{{end}}
+{{with .Err}}<div class="err">{{.}}</div>{{end}}
+<div class="filtros">
+  <input type="search" id="busca" placeholder="Buscar título ou autor…">
+  <button class="outline cat ativo-cat" data-cat="">Todas</button>
+  {{range .Categorias}}<button class="outline secondary cat" data-cat="{{.}}">{{.}}</button>{{end}}
+  <a href="/t/livro/novo" role="button" style="margin-left:auto;padding:.3rem .9rem;font-size:13px">+ Novo livro</a>
+</div>
+<div class="estante">
+{{range .Livros}}
+  <article class="livro" data-cat="{{.categoria}}" data-busca="{{.titulo}} {{.autores}}">
+    <div class="capa"><img src="/capa/{{.isbn}}" alt="Capa de {{.titulo}}" loading="lazy"></div>
+    <div class="info">
+      <span class="titulo">{{.titulo}}</span>
+      <span class="autor">{{if .autores}}{{.autores}}{{else}}autor não informado{{end}}</span>
+      <span class="meta">{{.editora}} · {{.ano_public}} · {{.categoria}}</span>
+      <div class="rodape">
+        {{if eq .exemplares "0"}}<span class="badge b-cinza">sem exemplares</span>
+        {{else if eq .disponiveis "0"}}<span class="badge b-vermelho">0 de {{.exemplares}} livres</span>
+        {{else}}<span class="badge b-verde">{{.disponiveis}} de {{.exemplares}} livres</span>{{end}}
+        <a href="/t/livro/editar?cod_livro={{.cod_livro}}">editar</a>
+      </div>
+    </div>
+  </article>
+{{end}}
+</div>
+<details style="margin-top:2rem"><summary>SQL do acervo</summary><pre class="sql">{{.AcervoSQL}}</pre></details>
+<script>
+  var cat = '', busca = document.getElementById('busca');
+  function filtrar() {
+    var q = busca.value.toLowerCase();
+    document.querySelectorAll('.livro').forEach(function (el) {
+      var ok = (!cat || el.dataset.cat === cat) && el.dataset.busca.toLowerCase().indexOf(q) >= 0;
+      el.hidden = !ok;
+    });
+  }
+  busca.addEventListener('input', filtrar);
+  document.querySelectorAll('button.cat').forEach(function (b) {
+    b.addEventListener('click', function () {
+      cat = b.dataset.cat;
+      document.querySelectorAll('button.cat').forEach(function (x) { x.classList.add('secondary'); });
+      b.classList.remove('secondary');
+      filtrar();
+    });
+  });
+</script>
+{{template "foot" .}}

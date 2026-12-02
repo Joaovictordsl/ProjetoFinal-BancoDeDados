@@ -1,0 +1,25 @@
+{{template "head" .}}
+<h1>{{.T.Title}}</h1>
+<p class="sub">{{.T.Desc}}</p>
+{{with .Flash}}
+<div class="{{if .OK}}ok{{else}}err{{end}}">{{.Msg}}{{if .SQL}}<pre class="sql">{{.SQL}}</pre>{{end}}</div>
+{{end}}
+{{with .Err}}<div class="err">{{.}}</div>{{end}}
+<div class="painel">
+<p><a href="/t/{{.T.Name}}/novo" role="button">+ Incluir</a></p>
+<div class="table-wrap"><table class="striped">
+<thead><tr>{{range .Cols}}<th>{{if ne . "capa"}}{{.}}{{end}}</th>{{end}}<th>Ações</th></tr></thead>
+<tbody>
+{{range .Rows}}<tr>
+  {{range $i, $c := .Cells}}{{if eq (index $.Cols $i) "capa"}}<td class="capa"><img src="/capa/{{deref $c}}" alt="" loading="lazy"></td>{{else if isNull $c}}<td class="null">NULL</td>{{else}}{{$b := badge (deref $c)}}<td>{{if $b}}<span class="badge {{$b}}">{{deref $c}}</span>{{else}}{{deref $c}}{{end}}</td>{{end}}{{end}}
+  <td><div class="acoes">
+    <a href="{{.EditURL}}" role="button" class="outline">Editar</a>
+    <form method="post" action="{{.DeleteURL}}" onsubmit="return confirm('Remover este registro?')">
+      <button type="submit" class="outline secondary">Excluir</button>
+    </form>
+  </div></td>
+</tr>{{else}}<tr><td colspan="99">Nenhum registro.</td></tr>{{end}}
+</tbody></table></div>
+</div>
+<details><summary>SQL da listagem</summary><pre class="sql">{{.ListSQL}}</pre></details>
+{{template "foot" .}}

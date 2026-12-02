@@ -1,0 +1,123 @@
+BEGIN;
+BEGIN
+INSERT INTO exemplar (cod_livro) VALUES (1) RETURNING cod_livro, num_exemplar, situacao;
+ cod_livro | num_exemplar |  situacao  
+-----------+--------------+------------
+         1 |            3 | Disponivel
+(1 row)
+
+INSERT 0 1
+INSERT INTO emprestimo (cod_livro, num_exemplar, matricula)
+VALUES (1, 3, '7007')
+RETURNING matricula, data_emprestimo, data_prevista, data_prevista - data_emprestimo AS dias;
+ matricula | data_emprestimo | data_prevista | dias 
+-----------+-----------------+---------------+------
+ 7007      | 2026-12-01      | 2026-12-31    |   30
+(1 row)
+
+INSERT 0 1
+SELECT cod_livro, num_exemplar, situacao FROM exemplar WHERE cod_livro = 1 AND num_exemplar = 3;
+ cod_livro | num_exemplar |  situacao  
+-----------+--------------+------------
+         1 |            3 | Emprestado
+(1 row)
+
+SAVEPOINT t3;
+SAVEPOINT
+INSERT INTO emprestimo (cod_livro, num_exemplar, matricula) VALUES (1, 3, '20241008');
+psql:db/05_testes_triggers.sql:25: ERROR:  Exemplar 1/3 não está disponível (situação: Emprestado).
+CONTEXT:  PL/pgSQL function fn_emprestimo_exemplar_disponivel() line 11 at RAISE
+ROLLBACK TO SAVEPOINT t3;
+ROLLBACK
+SAVEPOINT t3b;
+SAVEPOINT
+INSERT INTO emprestimo (cod_livro, num_exemplar, matricula) VALUES (4, 2, '20241008');
+psql:db/05_testes_triggers.sql:30: ERROR:  Exemplar 4/2 não está disponível (situação: Manutencao).
+CONTEXT:  PL/pgSQL function fn_emprestimo_exemplar_disponivel() line 11 at RAISE
+ROLLBACK TO SAVEPOINT t3b;
+ROLLBACK
+SAVEPOINT t4;
+SAVEPOINT
+INSERT INTO emprestimo (cod_livro, num_exemplar, matricula) VALUES (2, 1, '20211006');
+psql:db/05_testes_triggers.sql:35: ERROR:  Usuário 20211006 está Bloqueado e não pode pegar livros.
+CONTEXT:  PL/pgSQL function fn_emprestimo_usuario_apto() line 9 at RAISE
+ROLLBACK TO SAVEPOINT t4;
+ROLLBACK
+SAVEPOINT t4b;
+SAVEPOINT
+INSERT INTO emprestimo (cod_livro, num_exemplar, matricula) VALUES (2, 1, '20222003');
+psql:db/05_testes_triggers.sql:40: ERROR:  Usuário 20222003 possui 1 empréstimo(s) em atraso. Devolva antes de pegar outro.
+CONTEXT:  PL/pgSQL function fn_emprestimo_usuario_apto() line 19 at RAISE
+ROLLBACK TO SAVEPOINT t4b;
+ROLLBACK
+INSERT INTO emprestimo (cod_livro, num_exemplar, matricula) VALUES (2, 1, '20231001');
+INSERT 0 1
+INSERT INTO emprestimo (cod_livro, num_exemplar, matricula) VALUES (3, 2, '20231001');
+INSERT 0 1
+SAVEPOINT t5;
+SAVEPOINT
+INSERT INTO emprestimo (cod_livro, num_exemplar, matricula) VALUES (5, 1, '20231001');
+psql:db/05_testes_triggers.sql:47: ERROR:  Usuário 20231001 (Aluno) já possui 3 empréstimos em aberto (limite: 3).
+CONTEXT:  PL/pgSQL function fn_emprestimo_limite() line 16 at RAISE
+ROLLBACK TO SAVEPOINT t5;
+ROLLBACK
+UPDATE emprestimo
+   SET data_devolucao = data_prevista + 9
+ WHERE matricula = '7007' AND cod_livro = 1 AND num_exemplar = 3
+RETURNING matricula, data_prevista, data_devolucao, multa;
+ matricula | data_prevista | data_devolucao | multa 
+-----------+---------------+----------------+-------
+ 7007      | 2026-12-31    | 2027-01-09     | 13.50
+(1 row)
+
+UPDATE 1
+SELECT cod_livro, num_exemplar, situacao FROM exemplar WHERE cod_livro = 1 AND num_exemplar = 3;
+ cod_livro | num_exemplar |  situacao  
+-----------+--------------+------------
+         1 |            3 | Disponivel
+(1 row)
+
+SAVEPOINT t8;
+SAVEPOINT
+UPDATE exemplar SET situacao = 'Emprestado' WHERE cod_livro = 9 AND num_exemplar = 1;
+psql:db/05_testes_triggers.sql:59: ERROR:  Situação "Emprestado" é definida automaticamente ao registrar um empréstimo.
+CONTEXT:  PL/pgSQL function fn_exemplar_protege_situacao() line 8 at RAISE
+ROLLBACK TO SAVEPOINT t8;
+ROLLBACK
+SAVEPOINT t8b;
+SAVEPOINT
+UPDATE exemplar SET situacao = 'Disponivel' WHERE cod_livro = 3 AND num_exemplar = 3;
+psql:db/05_testes_triggers.sql:64: ERROR:  Exemplar 3/3 tem empréstimo em aberto; registre a devolução primeiro.
+CONTEXT:  PL/pgSQL function fn_exemplar_protege_situacao() line 13 at RAISE
+ROLLBACK TO SAVEPOINT t8b;
+ROLLBACK
+SAVEPOINT c1;
+SAVEPOINT
+INSERT INTO livro (isbn, titulo, ano_public, cod_editora, cod_categoria) VALUES ('12-34', 'X', 2000, 1, 1);
+psql:db/05_testes_triggers.sql:69: ERROR:  new row for relation "livro" violates check constraint "ck_livro_isbn"
+DETAIL:  Failing row contains (10, 12-34, X, 2000, 1, 1).
+ROLLBACK TO SAVEPOINT c1;
+ROLLBACK
+SAVEPOINT c2;
+SAVEPOINT
+INSERT INTO usuario (matricula, nome, email) VALUES ('99999', 'Teste', 'ana.souza@aluno.cefetmg.br');
+psql:db/05_testes_triggers.sql:72: ERROR:  duplicate key value violates unique constraint "uq_usuario_email"
+DETAIL:  Key (email)=(ana.souza@aluno.cefetmg.br) already exists.
+ROLLBACK TO SAVEPOINT c2;
+ROLLBACK
+SAVEPOINT c3;
+SAVEPOINT
+DELETE FROM editora WHERE cod_editora = 1;
+psql:db/05_testes_triggers.sql:75: ERROR:  update or delete on table "editora" violates foreign key constraint "fk_livro_editora" on table "livro"
+DETAIL:  Key (cod_editora)=(1) is still referenced from table "livro".
+ROLLBACK TO SAVEPOINT c3;
+ROLLBACK
+SAVEPOINT c4;
+SAVEPOINT
+UPDATE usuario SET tipo = 'Visitante' WHERE matricula = '1001';
+psql:db/05_testes_triggers.sql:78: ERROR:  new row for relation "usuario" violates check constraint "ck_usuario_tipo"
+DETAIL:  Failing row contains (1001, Daniel Rocha, daniel.rocha@cefetmg.br, (31) 3319-1001, Visitante, Ativo).
+ROLLBACK TO SAVEPOINT c4;
+ROLLBACK
+ROLLBACK;
+ROLLBACK

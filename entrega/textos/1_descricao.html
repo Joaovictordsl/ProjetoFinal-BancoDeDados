@@ -1,0 +1,24 @@
+<p>O <b>BD Biblioteca</b> apoia a biblioteca de uma universidade no controle do seu acervo e dos empréstimos feitos à comunidade acadêmica. O sistema é usado pelos funcionários do balcão de atendimento, que cadastram livros, registram empréstimos e devoluções e consultam a situação do acervo e dos usuários.</p>
+<p>Cada <b>livro</b> é identificado por um código e possui ISBN, título e ano de publicação. Todo livro é publicado por uma única <b>editora</b>, da qual se guardam o código, o nome e a cidade, e uma editora pode publicar vários livros. Todo livro também é classificado em uma única <b>categoria</b> (Romance, Fantasia, Banco de Dados etc.), identificada por um código e um nome; uma categoria pode agrupar vários livros.</p>
+<p>Um livro pode ter vários <b>autores</b> e um autor pode escrever vários livros. Do autor guardam-se o código, o nome e a nacionalidade. Como a ordem dos autores na capa importa (primeiro autor, segundo autor…), a autoria registra também a <b>ordem</b> de cada autor no livro.</p>
+<p>A biblioteca pode ter várias cópias físicas do mesmo livro, chamadas <b>exemplares</b>. Um exemplar só existe em função do seu livro e é identificado pelo livro mais um número sequencial (exemplar 1, 2, 3… daquele livro). Do exemplar guardam-se a data de aquisição e a situação: disponível, emprestado, em manutenção ou extraviado.</p>
+<p>Os <b>usuários</b> da biblioteca são alunos, professores e servidores, identificados pela matrícula. Guardam-se nome, e-mail, telefone, tipo de usuário e situação (ativo, bloqueado ou inativo).</p>
+<p>Um <b>empréstimo</b> associa um exemplar a um usuário em uma data e hora. Ele não tem código próprio: é identificado pelo exemplar, pelo usuário e pelo momento (data e hora) em que foi feito. Guardam-se também a data prevista de devolução, a data em que a devolução realmente ocorreu e o valor da multa por atraso. Um exemplar pode ser emprestado muitas vezes ao longo do tempo, e um usuário pode fazer muitos empréstimos.</p>
+<p>O banco deve obedecer às seguintes <b>regras de negócio</b>:</p>
+<ol class="regras">
+<li>O ISBN de um livro é único e tem 10 ou 13 dígitos; o ano de publicação deve estar entre 1450 e 2100.</li>
+<li>Não pode haver duas editoras nem duas categorias com o mesmo nome.</li>
+<li>Todo livro deve ter exatamente uma editora e uma categoria já cadastradas.</li>
+<li>Em um mesmo livro, dois autores não podem ocupar a mesma posição na ordem de autoria, e a ordem começa em 1.</li>
+<li>O número do exemplar é gerado automaticamente, em sequência, para cada livro.</li>
+<li>A data de aquisição de um exemplar não pode estar no futuro, e a situação só pode ser Disponível, Emprestado, Manutenção ou Extraviado.</li>
+<li>A matrícula tem de 4 a 12 dígitos; o e-mail do usuário é único e deve ter formato válido; o tipo é Aluno, Professor ou Servidor.</li>
+<li>Só pode ser emprestado um exemplar que esteja Disponível, e cada exemplar tem no máximo um empréstimo em aberto.</li>
+<li>Usuários bloqueados ou inativos não podem pegar livros emprestados.</li>
+<li>Usuário com empréstimo em atraso (não devolvido e com data prevista vencida) não pode fazer novo empréstimo.</li>
+<li>Cada usuário tem um limite de empréstimos em aberto: 3 para alunos, 4 para servidores e 5 para professores.</li>
+<li>O prazo de devolução depende do tipo de usuário: 14 dias para alunos, 21 para servidores e 30 para professores. A data prevista é posterior à data do empréstimo.</li>
+<li>Na devolução, é cobrada multa de R$ 1,50 por dia de atraso; a multa nunca é negativa e a devolução não pode ser anterior ao empréstimo.</li>
+<li>A situação do exemplar acompanha os empréstimos: fica Emprestado ao ser emprestado e volta a Disponível na devolução, e não pode ser alterada manualmente para Emprestado nem liberada com empréstimo em aberto.</li>
+<li>Não se pode remover editora, categoria, autor, exemplar ou usuário que ainda estejam referenciados; ao remover um livro, seus exemplares e autorias são removidos junto.</li>
+</ol>

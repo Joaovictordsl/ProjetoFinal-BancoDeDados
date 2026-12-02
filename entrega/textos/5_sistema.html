@@ -1,0 +1,6 @@
+<p>O sistema Web foi desenvolvido em <b>Go</b> (biblioteca padrão <code>net/http</code> e <code>html/template</code>) com o driver <b>pgx</b> para PostgreSQL e o CSS Pico. Não foi usado ORM nem gerador de consultas: todo o SQL foi escrito à mão. Cada inclusão, alteração ou remoção mostra na tela o comando SQL executado, e quando o banco recusa uma operação (CHECK, FK, UNIQUE ou gatilho), a mensagem do PostgreSQL é exibida ao usuário.</p>
+<ul>
+<li><b>Inclusão, alteração e remoção em todas as tabelas</b>: editoras, categorias, autores, livros, autoria (escreve), exemplares, usuários e empréstimos. As chaves estrangeiras aparecem como listas de seleção. A devolução de um livro é feita alterando o empréstimo e preenchendo a data de devolução.</li>
+<li><b>Acervo</b>: página inicial com os livros em cards, capa (obtida da Open Library pelo ISBN e guardada localmente), autores, editora e exemplares livres, com busca e filtro por categoria.</li>
+<li><b>Relatórios</b>: executa as cinco consultas da seção 6 e mostra o SQL e o resultado.</li>
+</ul>

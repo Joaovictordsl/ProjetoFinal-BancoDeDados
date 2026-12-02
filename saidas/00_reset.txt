@@ -1,0 +1,12 @@
+>> db/01_schema.sql
+psql:db/01_schema.sql:6: NOTICE:  table "emprestimo" does not exist, skipping
+psql:db/01_schema.sql:7: NOTICE:  table "exemplar" does not exist, skipping
+psql:db/01_schema.sql:8: NOTICE:  table "escreve" does not exist, skipping
+psql:db/01_schema.sql:9: NOTICE:  table "livro" does not exist, skipping
+psql:db/01_schema.sql:10: NOTICE:  table "autor" does not exist, skipping
+psql:db/01_schema.sql:11: NOTICE:  table "categoria" does not exist, skipping
+psql:db/01_schema.sql:12: NOTICE:  table "editora" does not exist, skipping
+psql:db/01_schema.sql:13: NOTICE:  table "usuario" does not exist, skipping
+>> db/02_triggers.sql
+>> db/03_seed.sql
+Banco 'biblioteca' pronto.

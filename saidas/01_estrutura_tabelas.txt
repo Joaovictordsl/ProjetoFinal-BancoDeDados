@@ -1,0 +1,159 @@
+                                                                      Table "public.editora"
+   Column    |          Type          | Collation | Nullable |                   Default                    | Storage  | Compression | Stats target | Description 
+-------------+------------------------+-----------+----------+----------------------------------------------+----------+-------------+--------------+-------------
+ cod_editora | integer                |           | not null | nextval('editora_cod_editora_seq'::regclass) | plain    |             |              | 
+ nome        | character varying(100) |           | not null |                                              | extended |             |              | 
+ cidade      | character varying(80)  |           | not null |                                              | extended |             |              | 
+Indexes:
+    "editora_pkey" PRIMARY KEY, btree (cod_editora)
+    "uq_editora_nome" UNIQUE CONSTRAINT, btree (nome)
+Check constraints:
+    "ck_editora_nome" CHECK (length(TRIM(BOTH FROM nome)) > 0)
+Referenced by:
+    TABLE "livro" CONSTRAINT "fk_livro_editora" FOREIGN KEY (cod_editora) REFERENCES editora(cod_editora) ON UPDATE CASCADE ON DELETE RESTRICT
+Access method: heap
+
+                                                                       Table "public.categoria"
+    Column     |         Type          | Collation | Nullable |                     Default                      | Storage  | Compression | Stats target | Description 
+---------------+-----------------------+-----------+----------+--------------------------------------------------+----------+-------------+--------------+-------------
+ cod_categoria | integer               |           | not null | nextval('categoria_cod_categoria_seq'::regclass) | plain    |             |              | 
+ nome          | character varying(60) |           | not null |                                                  | extended |             |              | 
+Indexes:
+    "categoria_pkey" PRIMARY KEY, btree (cod_categoria)
+    "uq_categoria_nome" UNIQUE CONSTRAINT, btree (nome)
+Check constraints:
+    "ck_categoria_nome" CHECK (length(TRIM(BOTH FROM nome)) > 0)
+Referenced by:
+    TABLE "livro" CONSTRAINT "fk_livro_categoria" FOREIGN KEY (cod_categoria) REFERENCES categoria(cod_categoria) ON UPDATE CASCADE ON DELETE RESTRICT
+Access method: heap
+
+                                                                      Table "public.autor"
+    Column     |          Type          | Collation | Nullable |                 Default                  | Storage  | Compression | Stats target | Description 
+---------------+------------------------+-----------+----------+------------------------------------------+----------+-------------+--------------+-------------
+ cod_autor     | integer                |           | not null | nextval('autor_cod_autor_seq'::regclass) | plain    |             |              | 
+ nome          | character varying(100) |           | not null |                                          | extended |             |              | 
+ nacionalidade | character varying(50)  |           |          |                                          | extended |             |              | 
+Indexes:
+    "autor_pkey" PRIMARY KEY, btree (cod_autor)
+Check constraints:
+    "ck_autor_nome" CHECK (length(TRIM(BOTH FROM nome)) > 0)
+Referenced by:
+    TABLE "escreve" CONSTRAINT "fk_escreve_autor" FOREIGN KEY (cod_autor) REFERENCES autor(cod_autor) ON UPDATE CASCADE ON DELETE RESTRICT
+Access method: heap
+
+                                                                      Table "public.livro"
+    Column     |          Type          | Collation | Nullable |                 Default                  | Storage  | Compression | Stats target | Description 
+---------------+------------------------+-----------+----------+------------------------------------------+----------+-------------+--------------+-------------
+ cod_livro     | integer                |           | not null | nextval('livro_cod_livro_seq'::regclass) | plain    |             |              | 
+ isbn          | character varying(13)  |           | not null |                                          | extended |             |              | 
+ titulo        | character varying(200) |           | not null |                                          | extended |             |              | 
+ ano_public    | integer                |           | not null |                                          | plain    |             |              | 
+ cod_editora   | integer                |           | not null |                                          | plain    |             |              | 
+ cod_categoria | integer                |           | not null |                                          | plain    |             |              | 
+Indexes:
+    "livro_pkey" PRIMARY KEY, btree (cod_livro)
+    "ix_livro_categoria" btree (cod_categoria)
+    "ix_livro_editora" btree (cod_editora)
+    "uq_livro_isbn" UNIQUE CONSTRAINT, btree (isbn)
+Check constraints:
+    "ck_livro_ano" CHECK (ano_public >= 1450 AND ano_public <= 2100)
+    "ck_livro_isbn" CHECK (isbn::text ~ '^([0-9]{9}[0-9X]|[0-9]{13})$'::text)
+Foreign-key constraints:
+    "fk_livro_categoria" FOREIGN KEY (cod_categoria) REFERENCES categoria(cod_categoria) ON UPDATE CASCADE ON DELETE RESTRICT
+    "fk_livro_editora" FOREIGN KEY (cod_editora) REFERENCES editora(cod_editora) ON UPDATE CASCADE ON DELETE RESTRICT
+Referenced by:
+    TABLE "escreve" CONSTRAINT "fk_escreve_livro" FOREIGN KEY (cod_livro) REFERENCES livro(cod_livro) ON UPDATE CASCADE ON DELETE CASCADE
+    TABLE "exemplar" CONSTRAINT "fk_exemplar_livro" FOREIGN KEY (cod_livro) REFERENCES livro(cod_livro) ON UPDATE CASCADE ON DELETE CASCADE
+Access method: heap
+
+                                           Table "public.escreve"
+  Column   |   Type   | Collation | Nullable | Default | Storage | Compression | Stats target | Description 
+-----------+----------+-----------+----------+---------+---------+-------------+--------------+-------------
+ cod_livro | integer  |           | not null |         | plain   |             |              | 
+ cod_autor | integer  |           | not null |         | plain   |             |              | 
+ ordem     | smallint |           | not null | 1       | plain   |             |              | 
+Indexes:
+    "pk_escreve" PRIMARY KEY, btree (cod_livro, cod_autor)
+    "ix_escreve_autor" btree (cod_autor)
+    "uq_escreve_ordem" UNIQUE CONSTRAINT, btree (cod_livro, ordem)
+Check constraints:
+    "ck_escreve_ordem" CHECK (ordem >= 1)
+Foreign-key constraints:
+    "fk_escreve_autor" FOREIGN KEY (cod_autor) REFERENCES autor(cod_autor) ON UPDATE CASCADE ON DELETE RESTRICT
+    "fk_escreve_livro" FOREIGN KEY (cod_livro) REFERENCES livro(cod_livro) ON UPDATE CASCADE ON DELETE CASCADE
+Access method: heap
+
+                                                                Table "public.exemplar"
+     Column     |         Type          | Collation | Nullable |             Default             | Storage  | Compression | Stats target | Description 
+----------------+-----------------------+-----------+----------+---------------------------------+----------+-------------+--------------+-------------
+ cod_livro      | integer               |           | not null |                                 | plain    |             |              | 
+ num_exemplar   | integer               |           | not null |                                 | plain    |             |              | 
+ data_aquisicao | date                  |           | not null | CURRENT_DATE                    | plain    |             |              | 
+ situacao       | character varying(12) |           | not null | 'Disponivel'::character varying | extended |             |              | 
+Indexes:
+    "pk_exemplar" PRIMARY KEY, btree (cod_livro, num_exemplar)
+Check constraints:
+    "ck_exemplar_aquisicao" CHECK (data_aquisicao <= CURRENT_DATE)
+    "ck_exemplar_num" CHECK (num_exemplar >= 1)
+    "ck_exemplar_situacao" CHECK (situacao::text = ANY (ARRAY['Disponivel'::character varying, 'Emprestado'::character varying, 'Manutencao'::character varying, 'Extraviado'::character varying]::text[]))
+Foreign-key constraints:
+    "fk_exemplar_livro" FOREIGN KEY (cod_livro) REFERENCES livro(cod_livro) ON UPDATE CASCADE ON DELETE CASCADE
+Referenced by:
+    TABLE "emprestimo" CONSTRAINT "fk_emprestimo_exemplar" FOREIGN KEY (cod_livro, num_exemplar) REFERENCES exemplar(cod_livro, num_exemplar) ON UPDATE CASCADE ON DELETE RESTRICT
+Triggers:
+    trg_exemplar_numero BEFORE INSERT ON exemplar FOR EACH ROW EXECUTE FUNCTION fn_exemplar_numero()
+    trg_exemplar_protege_situacao BEFORE INSERT OR UPDATE ON exemplar FOR EACH ROW EXECUTE FUNCTION fn_exemplar_protege_situacao()
+Access method: heap
+
+                                                            Table "public.usuario"
+  Column   |          Type          | Collation | Nullable |          Default           | Storage  | Compression | Stats target | Description 
+-----------+------------------------+-----------+----------+----------------------------+----------+-------------+--------------+-------------
+ matricula | character varying(12)  |           | not null |                            | extended |             |              | 
+ nome      | character varying(100) |           | not null |                            | extended |             |              | 
+ email     | character varying(120) |           | not null |                            | extended |             |              | 
+ telefone  | character varying(20)  |           |          |                            | extended |             |              | 
+ tipo      | character varying(10)  |           | not null | 'Aluno'::character varying | extended |             |              | 
+ situacao  | character varying(10)  |           | not null | 'Ativo'::character varying | extended |             |              | 
+Indexes:
+    "usuario_pkey" PRIMARY KEY, btree (matricula)
+    "uq_usuario_email" UNIQUE CONSTRAINT, btree (email)
+Check constraints:
+    "ck_usuario_email" CHECK (email::text ~ '^[^@\s]+@[^@\s]+\.[^@\s]+$'::text)
+    "ck_usuario_matricula" CHECK (matricula::text ~ '^[0-9]{4,12}$'::text)
+    "ck_usuario_situacao" CHECK (situacao::text = ANY (ARRAY['Ativo'::character varying, 'Bloqueado'::character varying, 'Inativo'::character varying]::text[]))
+    "ck_usuario_tipo" CHECK (tipo::text = ANY (ARRAY['Aluno'::character varying, 'Professor'::character varying, 'Servidor'::character varying]::text[]))
+Referenced by:
+    TABLE "emprestimo" CONSTRAINT "fk_emprestimo_usuario" FOREIGN KEY (matricula) REFERENCES usuario(matricula) ON UPDATE CASCADE ON DELETE RESTRICT
+Access method: heap
+
+                                                        Table "public.emprestimo"
+     Column      |           Type            | Collation | Nullable |   Default    | Storage  | Compression | Stats target | Description 
+-----------------+---------------------------+-----------+----------+--------------+----------+-------------+--------------+-------------
+ cod_livro       | integer                   |           | not null |              | plain    |             |              | 
+ num_exemplar    | integer                   |           | not null |              | plain    |             |              | 
+ matricula       | character varying(12)     |           | not null |              | extended |             |              | 
+ data_emprestimo | date                      |           | not null | CURRENT_DATE | plain    |             |              | 
+ hora            | time(0) without time zone |           | not null | LOCALTIME(0) | plain    |             |              | 
+ data_prevista   | date                      |           | not null |              | plain    |             |              | 
+ data_devolucao  | date                      |           |          |              | plain    |             |              | 
+ multa           | numeric(8,2)              |           | not null | 0            | main     |             |              | 
+Indexes:
+    "pk_emprestimo" PRIMARY KEY, btree (cod_livro, num_exemplar, matricula, data_emprestimo, hora)
+    "ix_emprestimo_usuario" btree (matricula)
+    "uq_emprestimo_aberto" UNIQUE, btree (cod_livro, num_exemplar) WHERE data_devolucao IS NULL
+Check constraints:
+    "ck_emprestimo_devolucao" CHECK (data_devolucao IS NULL OR data_devolucao >= data_emprestimo)
+    "ck_emprestimo_multa" CHECK (multa >= 0::numeric)
+    "ck_emprestimo_prevista" CHECK (data_prevista > data_emprestimo)
+Foreign-key constraints:
+    "fk_emprestimo_exemplar" FOREIGN KEY (cod_livro, num_exemplar) REFERENCES exemplar(cod_livro, num_exemplar) ON UPDATE CASCADE ON DELETE RESTRICT
+    "fk_emprestimo_usuario" FOREIGN KEY (matricula) REFERENCES usuario(matricula) ON UPDATE CASCADE ON DELETE RESTRICT
+Triggers:
+    trg_emp_1_data_prevista BEFORE INSERT ON emprestimo FOR EACH ROW EXECUTE FUNCTION fn_emprestimo_data_prevista()
+    trg_emp_2_exemplar_disponivel BEFORE INSERT ON emprestimo FOR EACH ROW EXECUTE FUNCTION fn_emprestimo_exemplar_disponivel()
+    trg_emp_3_usuario_apto BEFORE INSERT ON emprestimo FOR EACH ROW EXECUTE FUNCTION fn_emprestimo_usuario_apto()
+    trg_emp_4_limite BEFORE INSERT ON emprestimo FOR EACH ROW EXECUTE FUNCTION fn_emprestimo_limite()
+    trg_emp_5_multa BEFORE INSERT OR UPDATE ON emprestimo FOR EACH ROW EXECUTE FUNCTION fn_emprestimo_multa()
+    trg_emp_6_situacao_exemplar AFTER INSERT OR DELETE OR UPDATE ON emprestimo FOR EACH ROW EXECUTE FUNCTION fn_emprestimo_situacao_exemplar()
+Access method: heap
+
